@@ -84,7 +84,7 @@ def test_default_setting_uses_workerjuu_before_confirming(production):
     main, events, slot, finish = production
     main.island_dock_select_workerjuu = lambda: events.append('workerjuu') or Character(
         identity='Workerjuu', emotion=None, status='free')
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == ['workerjuu', 'confirm', ('recipe', slot, float('inf')), 'production']
     assert main.slot_finish_time[slot] == finish
@@ -106,7 +106,7 @@ def test_character_mode_excludes_named_waitresses_and_passes_actual_emotion(prod
     searches = install_dock_pages(main, events, [pages])
     slot = DIC_ISLAND_PRODUCTION_PLACE[901]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, emotion), 'production']
     assert main.slot_finish_time[slot] == finish
@@ -125,7 +125,7 @@ def test_dedicated_skill_on_later_page_beats_shared_and_general_workers(producti
         [character('Le_Malin')],
     ]])
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert len(searches) == 1
@@ -145,7 +145,7 @@ def test_first_available_worker_in_highest_pool_stops_discovery(production, plac
     ]])
     slot = DIC_ISLAND_PRODUCTION_PLACE[place_id]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert len(searches) == 1
@@ -165,7 +165,7 @@ def test_business_a_can_work_below_full_stamina_cap(production, emotion_limit):
     ]]])
     slot = DIC_ISLAND_PRODUCTION_PLACE[401]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert len(searches) == 1
@@ -183,7 +183,7 @@ def test_discovery_selects_shared_workers_before_general_fallback(production, pl
     ])
     slot = DIC_ISLAND_PRODUCTION_PLACE[place_id]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert [search['descending'] for search in searches] == [True, False]
@@ -202,7 +202,7 @@ def test_general_fallback_accepts_unrestricted_workers_in_native_order(productio
     pages = [[character(identity, emotion_limit=emotion_limit, grade='C'), *others]]
     searches = install_dock_pages(main, events, [pages, [[chosen, *others]]])
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert [search['descending'] for search in searches] == [True, False]
@@ -228,7 +228,7 @@ def test_outside_specialists_are_reserved_for_their_own_places(
         identity='Workerjuu', emotion=None, status='free')
     slot = DIC_ISLAND_PRODUCTION_PLACE[place_id]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     selection = ('select', chosen.button) if chosen else 'workerjuu'
     emotion = 100 if chosen else float('inf')
@@ -246,7 +246,7 @@ def test_reserved_or_unreadable_business_a_falls_back_to_workerjuu(production, e
         identity='Workerjuu', emotion=None, status='free')
     slot = DIC_ISLAND_PRODUCTION_PLACE[502]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == ['workerjuu', 'confirm', ('recipe', slot, float('inf')), 'production']
     assert len(searches) == 1
@@ -260,7 +260,7 @@ def test_reserved_business_specialist_does_not_block_shared_worker(production):
     searches = install_dock_pages(main, events, [pages, pages])
     slot = DIC_ISLAND_PRODUCTION_PLACE[401]['slot'][0]
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
     assert len(searches) == 2
@@ -280,7 +280,7 @@ def test_restaurant_specialist_is_usable_unless_reserved_by_name(production, nam
     pages = [[prinz, other]]
     install_dock_pages(main, events, [pages, pages])
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     chosen = other if named else prinz
     assert events == [('select', chosen.button), 'confirm', ('recipe', slot, 100), 'production']
@@ -293,7 +293,7 @@ def test_incomplete_skill_search_does_not_choose_lower_priority_worker(productio
     main.island_dock_select_workerjuu = lambda **kwargs: events.append('workerjuu') or Character(
         identity='Workerjuu', emotion=None, status='free')
 
-    main.dispatch_slot(slot, None)
+    main.dispatch_slot(slot)
 
     assert events == ['workerjuu', 'confirm', ('recipe', slot, float('inf')), 'production']
     assert len(searches) == 1
@@ -314,7 +314,7 @@ def test_exhausted_place_roster_skips_scanning_later_slots(production):
 
     main.island_dock_select_workerjuu = workerjuu
     for slot in slots:
-        main.dispatch_slot(slot, None)
+        main.dispatch_slot(slot)
 
     assert len(searches) == 1
     assert main._dock_sorts == [False]
@@ -332,8 +332,8 @@ def test_place_roster_reuses_efficiency_order_and_marks_dispatched_workers_occup
         [[character('Hwah_Jah', status='occupied'), explorer]],
     ])
     slots = DIC_ISLAND_PRODUCTION_PLACE[101]['slot'][:2]
-    main.slot_grids = {101: SimpleNamespace(buttons=[object(), object()])}
-    main.is_slot_empty = lambda button: True
+    main.slot_grids = {101: SimpleNamespace(buttons=DIC_ISLAND_PRODUCTION_PLACE[101]['slot'])}
+    main.is_slot_empty = lambda button: button in slots
     # An earlier dispatch's roster must be discarded at entry to a new place dispatch.
     main.production_dock = {'Old': character('Old')}
 
@@ -377,7 +377,7 @@ def test_failed_recipe_keeps_worker_in_place_roster(production, monkeypatch):
     main.ui_back = lambda **kwargs: None
     main.is_enter_window_shown = lambda: False
 
-    assert main.dispatch_slot(slot, None) is False
+    assert main.dispatch_slot(slot) is False
     assert list(main.production_dock) == ['Explorer']
     assert main.production_dock['Explorer'].status == 'free'
     assert main.slot_finish_time == {}
@@ -393,9 +393,9 @@ def test_failed_human_search_does_not_suppress_later_places(production):
     main.island_dock_select_workerjuu = lambda **kwargs: events.append('workerjuu') or Character(
         identity='Workerjuu', emotion=None, status='free')
     main.slot_grids = {
-        place: SimpleNamespace(buttons=[object()]) for place in (101, 706)
+        place: SimpleNamespace(buttons=DIC_ISLAND_PRODUCTION_PLACE[place]['slot']) for place in (101, 706)
     }
-    main.is_slot_empty = lambda button: True
+    main.is_slot_empty = lambda button: button in (slot, other_slot)
 
     main.dispatch_place(101)
     main.dispatch_place(706)
@@ -420,9 +420,8 @@ def test_ingredient_restart_retries_human_workers(production, monkeypatch):
     main.select_production_character = select
     main.island_dock_select_workerjuu = lambda **kwargs: events.append('workerjuu') or Character(
         identity='Workerjuu', emotion=None, status='free')
-    grids = {101: SimpleNamespace(buttons=[object()])}
-    monkeypatch.setattr(IslandProduction, 'slot_grids', property(lambda self: grids))
-    main.is_slot_empty = lambda button: True
+    main.slot_grids = {101: SimpleNamespace(buttons=DIC_ISLAND_PRODUCTION_PLACE[101]['slot'])}
+    main.is_slot_empty = lambda button: button == slot
     main.ensure_top_page = lambda: None
     main.next_page = lambda: False
     recipe_calls = []
@@ -445,7 +444,7 @@ def test_failed_workerjuu_selection_cancels_without_confirming(production):
     main, events, slot, _ = production
     main.island_dock_select_workerjuu = lambda: events.append('workerjuu') or None
 
-    assert main.dispatch_slot(slot, None) is False
+    assert main.dispatch_slot(slot) is False
     assert events == ['workerjuu', 'cancel']
     assert main.slot_finish_time == {}
 
@@ -456,7 +455,7 @@ def test_character_mode_cancels_when_character_and_workerjuu_selection_fail(prod
     main.select_production_character = lambda place_id: events.append('character') or None
     main.island_dock_select_workerjuu = lambda **kwargs: events.append('workerjuu') or None
 
-    assert main.dispatch_slot(slot, None) is False
+    assert main.dispatch_slot(slot) is False
     assert events == ['character', 'workerjuu', 'cancel']
     assert main.slot_finish_time == {}
 
@@ -464,14 +463,13 @@ def test_character_mode_cancels_when_character_and_workerjuu_selection_fail(prod
 def test_dispatch_place_does_not_override_configured_default_worker(production):
     main, events, slot, _ = production
     main.config.IslandProduction_UseWorkerjuuByDefault = False
-    button = object()
-    main.slot_grids = {101: SimpleNamespace(buttons=[button])}
-    main.is_slot_empty = lambda slot_button: True
-    main.dispatch_slot = lambda slot_id, slot_button: events.append((slot_id, slot_button))
+    main.slot_grids = {101: SimpleNamespace(buttons=DIC_ISLAND_PRODUCTION_PLACE[101]['slot'])}
+    main.is_slot_empty = lambda button: button == slot
+    main.dispatch_slot = events.append
 
     main.dispatch_place(101)
 
-    assert events == [(slot, button)]
+    assert events == [slot]
 
 
 def test_collect_keeps_emotion_filter_and_cancels_failed_selection():

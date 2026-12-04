@@ -54,3 +54,4 @@ TEMPLATE_ISLAND_DOCK_OCCUPIED = Template(file={'cn': './assets/cn/island_handler
 TEMPLATE_ISLAND_RECIPE_ANCHOR = Template(file='./assets/cn/island_handler/TEMPLATE_ISLAND_RECIPE_ANCHOR.png')
 ISLAND_RESTAURANT_ANIMATION_CHECK = Button(area=(828, 567, 851, 590), color=(214, 199, 144), button=(828, 567, 851, 590), file='./assets/cn/island_handler/ISLAND_RESTAURANT_ANIMATION_CHECK.png')
 TEMPLATE_ISLAND_DOCK_CARD_ANCHOR_GREEN = Template(file='./assets/cn/island_handler/TEMPLATE_ISLAND_DOCK_CARD_ANCHOR_GREEN.png')
+ISLAND_RESTAURANT_MENU_POSITION = Button(area=(372, 559, 403, 597), color=(218, 216, 212), button=(372, 559, 403, 597), file='./assets/cn/island_handler/ISLAND_RESTAURANT_MENU_POSITION.png')

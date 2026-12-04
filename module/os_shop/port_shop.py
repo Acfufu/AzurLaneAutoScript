@@ -5,8 +5,8 @@ from module.logger import logger
 from module.map_detection.utils import Points
 from module.os_handler.map_event import MapEventHandler
 from module.os_handler.os_status import OSStatus
-from module.os_shop.item import OSShopItem as Item
-from module.os_shop.item import OSShopItemGrid as ItemGrid
+from module.os_shop.item import PortShopItem as Item
+from module.os_shop.item import PortShopItemGrid as ItemGrid
 from module.os_shop.selector import Selector
 from module.os_shop.ui import OS_SHOP_SCROLL, OSShopUI
 from module.statistics.utils import load_folder
@@ -131,7 +131,7 @@ class PortShop(OSStatus, OSShopUI, Selector, MapEventHandler):
         self.device.click_record.clear()
 
         for i in range(4):
-            logger.hr(f"OpsiShop scan {i}")
+            logger.hr(f'OpsiShop scan {i}', level=2)
             self.os_shop_side_navbar_ensure(upper=i + 1)
             pre_pos, cur_pos = self.init_slider()
 

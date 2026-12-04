@@ -13,3 +13,7 @@ STORY_LAST = Button(area=(913, 347, 940, 374), color=(204, 204, 207), button=(91
 STORY_MIDDLE = Button(area=(501, 346, 528, 373), color=(199, 199, 203), button=(501, 346, 528, 373), file='./assets/cn/eventstory/STORY_MIDDLE.png')
 TEMPLATE_ALCHEMIST_BATTLE = Template(file='./assets/cn/eventstory/TEMPLATE_ALCHEMIST_BATTLE.png')
 TEMPLATE_ALCHEMIST_STORY = Template(file='./assets/cn/eventstory/TEMPLATE_ALCHEMIST_STORY.png')
+TEMPLATE_VERITAS_BATTLE = Template(file='./assets/cn/eventstory/TEMPLATE_VERITAS_BATTLE.png')
+TEMPLATE_VERITAS_FINAL = Template(file='./assets/cn/eventstory/TEMPLATE_VERITAS_FINAL.png')
+TEMPLATE_VERITAS_STORY_MIDDLE = Template(file='./assets/cn/eventstory/TEMPLATE_VERITAS_STORY_MIDDLE.png')
+VERITAS_FINISHED = Button(area=(1102, 668, 1146, 688), color=(88, 134, 184), button=(1102, 668, 1146, 688), file='./assets/cn/eventstory/VERITAS_FINISHED.png')

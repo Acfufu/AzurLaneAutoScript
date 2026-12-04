@@ -382,6 +382,8 @@ logger.set_file_logger = set_file_logger
 logger.set_func_logger = set_func_logger
 logger.log_file = _log_file
 
-set_file_logger()
-hr("Start", level=0)
-cleanup_old_logs()
+# A test run must not append to the log files in the checkout (2b2d7b52d).
+if 'pytest' not in sys.modules:
+    set_file_logger()
+    hr("Start", level=0)
+    cleanup_old_logs()

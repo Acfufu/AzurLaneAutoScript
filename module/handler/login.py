@@ -9,6 +9,7 @@ from module.map.assets import *  # noqa: F403  (data-bundle star import)
 from module.ui.assets import *  # noqa: F403  (data-bundle star import)
 from module.ui.page import page_main
 from module.ui.ui import UI
+from module.ui_white.assets import RERUN_SELECT_CHECK
 
 # ---------------------------------------------------------------------------
 # APP_LOGIN flow data + helpers (design §3.4-A; replaces the `while 1 + if..continue`
@@ -94,6 +95,10 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:
                     # L64-66: event list -> back arrow
                     {"name": "event_list",
                      "check": {"button": EVENT_LIST_CHECK, "offset": (30, 30), "interval": 5},
+                     "action": {"click_and": [BACK_ARROW]}},
+                    # c6846f8ac: rerun event select -> back arrow (same intent)
+                    {"name": "rerun_select",
+                     "check": {"button": RERUN_SELECT_CHECK, "offset": (30, 30), "interval": 5},
                      "action": {"click_and": [BACK_ARROW]}},
                     # L67-71: maintenance/update popups
                     {"name": "maintenance",
