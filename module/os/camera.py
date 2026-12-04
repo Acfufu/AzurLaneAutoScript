@@ -11,7 +11,6 @@ from module.os.assets import TEMPLATE_WALK_COUNTER_1, TEMPLATE_WALK_COUNTER_2, T
 from module.os.map_operation import OSMapOperation
 from module.os.radar import Radar
 
-
 # Centered numeral area at 1280x720, with four pixels of positional tolerance.
 WALK_COUNTER_SEARCH_AREA = (570, 249, 598, 274)
 WALK_COUNTER_SIMILARITY = 0.95

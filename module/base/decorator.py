@@ -141,15 +141,15 @@ class cached_property[T]:
         return value
 
 
-class cached_on_screenshot(cached_property):
+class cached_on_screenshot[T](cached_property[T]):
     """Cache a page measurement for the screenshot on which it was calculated."""
 
-    def __init__(self, func):
+    def __init__(self, func: Callable[..., T]):
         super().__init__(func)
         self.name = func.__name__
         self.frame_key = f'_{self.name}_frame'
 
-    def __get__(self, obj, cls):
+    def __get__(self, obj, cls) -> T:
         if obj is None:
             return self
         image = getattr(obj.device, 'image', None)

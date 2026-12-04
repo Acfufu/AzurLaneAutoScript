@@ -345,9 +345,9 @@ class IslandRecipe(IslandExchange, IslandShop):
 
     def recipe_at_bottom(self):
         grid = self.recipe_grid
-        return (grid.origin[0] == RECIPE_GRID_BOTTOM_ORIGIN[0]
+        return ((grid.origin[0] == RECIPE_GRID_BOTTOM_ORIGIN[0]
                 and abs(grid.origin[1] - RECIPE_GRID_BOTTOM_ORIGIN[1]) <= 1
-                and tuple(grid.grid_shape) == (1, 4)
+                and tuple(grid.grid_shape) == (1, 4))
                 or self._recipe_list_is_short(grid))
 
     def _confirm_recipe_bottom(self, recipe_ids, previous_bottom_rows):

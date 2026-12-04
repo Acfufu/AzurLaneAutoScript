@@ -1,13 +1,12 @@
 # Test doubles attach fake attributes to real classes, which is the point of a
 # double but not something a type checker can verify.
-# pyright: reportAttributeAccessIssue=false, reportOptionalMemberAccess=false
+# pyright: reportAttributeAccessIssue=false, reportOptionalMemberAccess=false, reportCallIssue=false, reportArgumentType=false
 """Screenshot golden results; awaiting human review of collection/ images."""
 import cv2
 import numpy as np
 
-from module.testing.screenshot import image
-
 from module.island.business import BUSINESS_ENTRANCE_AREA, IslandBusiness
+from module.testing.screenshot import image
 
 
 class TestOverviewJP:
@@ -17,10 +16,10 @@ class TestOverviewJP:
         main.shifted = True
         button = main.current_restaurant_button()
         restaurant_id = main.get_restaurant_id(button)
-        actual = dict(shifted=main.shifted, area=button.area, restaurant_id=restaurant_id,
-                      running=main.is_restaurant_running(button.crop(BUSINESS_ENTRANCE_AREA)),
-                      resting=main.is_restaurant_resting(button.crop(BUSINESS_ENTRANCE_AREA)),
-                      remaining_seconds=main.get_remain_time(restaurant_id).total_seconds())
+        actual = {'shifted': main.shifted, 'area': button.area, 'restaurant_id': restaurant_id,
+                      'running': main.is_restaurant_running(button.crop(BUSINESS_ENTRANCE_AREA)),
+                      'resting': main.is_restaurant_resting(button.crop(BUSINESS_ENTRANCE_AREA)),
+                      'remaining_seconds': main.get_remain_time(restaurant_id).total_seconds()}
         regions = [(button.area, 'restaurant #0 id={} running={} resting={}'.format(
             actual['restaurant_id'], actual['running'], actual['resting']))]
         main.device.review(actual, regions)
@@ -64,10 +63,10 @@ class TestOverviewCN:
         main.shifted = True
         button = main.current_restaurant_button()
         restaurant_id = main.get_restaurant_id(button)
-        actual = dict(shifted=main.shifted, area=button.area, restaurant_id=restaurant_id,
-                      running=main.is_restaurant_running(button.crop(BUSINESS_ENTRANCE_AREA)),
-                      resting=main.is_restaurant_resting(button.crop(BUSINESS_ENTRANCE_AREA)),
-                      remaining_seconds=main.get_remain_time(restaurant_id).total_seconds())
+        actual = {'shifted': main.shifted, 'area': button.area, 'restaurant_id': restaurant_id,
+                      'running': main.is_restaurant_running(button.crop(BUSINESS_ENTRANCE_AREA)),
+                      'resting': main.is_restaurant_resting(button.crop(BUSINESS_ENTRANCE_AREA)),
+                      'remaining_seconds': main.get_remain_time(restaurant_id).total_seconds()}
         regions = [(button.area, 'restaurant #0 id={} running={} resting={}'.format(
             actual['restaurant_id'], actual['running'], actual['resting']))]
         main.device.review(actual, regions)

@@ -57,7 +57,7 @@ def make_auto_search(monkeypatch, frames):
     return main, clock
 
 
-@pytest.mark.parametrize('frames,clears', [
+@pytest.mark.parametrize(('frames', 'clears'), [
     ([{}] * 80, 2),
     ([{'counter': 1}] * 80, 3),
     ([{'counter': 2}] * 80, 3),
@@ -92,7 +92,7 @@ def test_auto_search_allows_continuous_wandering(monkeypatch):
     assert main.device.stuck_record_clear.call_count == 60
 
 
-@pytest.mark.parametrize('transition,reads', [
+@pytest.mark.parametrize(('transition', 'reads'), [
     ({'page': 'loading'}, 2),
     ({'auto': 'off'}, 2),
     ({'auto': 'disabled'}, 2),

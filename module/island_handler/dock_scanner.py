@@ -1,7 +1,7 @@
 import re
 from abc import ABCMeta, abstractmethod
 from dataclasses import dataclass
-from typing import Any, List, Union
+from typing import Any
 
 import cv2
 import numpy as np
@@ -161,7 +161,7 @@ class IdentityScanner(Scanner):
                 identity, best = name, sim
         return identity
 
-    def _scan(self, image) -> List:
+    def _scan(self, image) -> list:
         if self._frame_image is not image or self._frame_grid is not self.grids:
             portraits = self.grids.crop(self.PORTRAIT_AREA)
             count = getattr(self.grids, 'card_count', len(self.grids.buttons))
@@ -190,7 +190,7 @@ class EmotionCounterScanner(Scanner):
         self.grids = grids.crop((7, 141, 59, 154), name='EMOTION')
         self.ocr_model = IslandEmotionCounterOcr(self.grids.buttons, name='EMOTION_COUNTER_OCR')
 
-    def read_counters(self, image) -> List:
+    def read_counters(self, image) -> list:
         result = self.ocr_model.ocr(image)
         if isinstance(result, tuple):
             result = [result]
@@ -199,7 +199,7 @@ class EmotionCounterScanner(Scanner):
 
 
 class EmotionScanner(EmotionCounterScanner):
-    def _scan(self, image) -> List:
+    def _scan(self, image) -> list:
         return [result[0] for result in self.read_counters(image)]
 
     def limit_value(self, value):
@@ -209,7 +209,7 @@ class EmotionScanner(EmotionCounterScanner):
 
 
 class EmotionLimitScanner(EmotionCounterScanner):
-    def _scan(self, image) -> List:
+    def _scan(self, image) -> list:
         return [result[2] for result in self.read_counters(image)]
 
     def limit_value(self, value):
@@ -322,7 +322,7 @@ class CharacterScanner(Scanner):
 
         self.set_limitation(identity=identity, emotion=emotion, emotion_limit=emotion_limit, grade=grade, status=status)
 
-    def _scan(self, image) -> List[Character]:
+    def _scan(self, image) -> list[Character]:
         scanners = self.sub_scanners
         emotion = scanners['emotion']
         limit = scanners['emotion_limit']
@@ -350,7 +350,7 @@ class CharacterScanner(Scanner):
             )
         ]
 
-    def scan(self, image, cached=False, output=True) -> Union[List[Character], None]:
+    def scan(self, image, cached=False, output=True) -> list[Character] | None:
         candidates = super().scan(image, cached=cached, output=output)
         if not cached:
             return [candidate for candidate in candidates

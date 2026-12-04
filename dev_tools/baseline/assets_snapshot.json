@@ -10348,9 +10348,9 @@
         ],
         "jp": [
           131,
-          42,
+          43,
           177,
-          88
+          89
         ],
         "tw": [
           131,
@@ -10371,7 +10371,7 @@
           216
         ],
         "jp": [
-          104,
+          103,
           161,
           224
         ],
@@ -10396,9 +10396,9 @@
         ],
         "jp": [
           131,
-          42,
+          43,
           177,
-          88
+          89
         ],
         "tw": [
           131,
@@ -10410,7 +10410,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_COALITION_CHECK.png",
         "en": "./assets/en/coalition/VERITAS_COALITION_CHECK.png",
-        "jp": "./assets/cn/coalition/VERITAS_COALITION_CHECK.png",
+        "jp": "./assets/jp/coalition/VERITAS_COALITION_CHECK.png",
         "tw": "./assets/cn/coalition/VERITAS_COALITION_CHECK.png"
       }
     },
@@ -10429,9 +10429,9 @@
           342
         ],
         "jp": [
-          147,
-          321,
-          222,
+          156,
+          322,
+          212,
           343
         ],
         "tw": [
@@ -10453,9 +10453,9 @@
           133
         ],
         "jp": [
-          103,
-          109,
-          123
+          94,
+          102,
+          115
         ],
         "tw": [
           103,
@@ -10477,9 +10477,9 @@
           342
         ],
         "jp": [
-          147,
-          321,
-          222,
+          156,
+          322,
+          212,
           343
         ],
         "tw": [
@@ -10492,7 +10492,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_EASY.png",
         "en": "./assets/en/coalition/VERITAS_EASY.png",
-        "jp": "./assets/cn/coalition/VERITAS_EASY.png",
+        "jp": "./assets/jp/coalition/VERITAS_EASY.png",
         "tw": "./assets/cn/coalition/VERITAS_EASY.png"
       }
     },
@@ -10511,10 +10511,10 @@
           307
         ],
         "jp": [
-          947,
-          288,
-          1006,
-          311
+          949,
+          289,
+          1002,
+          309
         ],
         "tw": [
           947,
@@ -10535,9 +10535,9 @@
           134
         ],
         "jp": [
-          108,
-          114,
-          127
+          113,
+          120,
+          132
         ],
         "tw": [
           108,
@@ -10559,10 +10559,10 @@
           307
         ],
         "jp": [
-          947,
-          288,
-          1006,
-          311
+          949,
+          289,
+          1002,
+          309
         ],
         "tw": [
           947,
@@ -10574,7 +10574,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_EX.png",
         "en": "./assets/en/coalition/VERITAS_EX.png",
-        "jp": "./assets/cn/coalition/VERITAS_EX.png",
+        "jp": "./assets/jp/coalition/VERITAS_EX.png",
         "tw": "./assets/cn/coalition/VERITAS_EX.png"
       }
     },
@@ -10593,10 +10593,10 @@
           561
         ],
         "jp": [
-          958,
-          535,
-          1059,
-          562
+          969,
+          536,
+          1047,
+          563
         ],
         "tw": [
           958,
@@ -10617,9 +10617,9 @@
           209
         ],
         "jp": [
-          100,
-          151,
-          211
+          93,
+          147,
+          210
         ],
         "tw": [
           100,
@@ -10641,10 +10641,10 @@
           561
         ],
         "jp": [
-          958,
-          535,
-          1059,
-          562
+          969,
+          536,
+          1047,
+          563
         ],
         "tw": [
           958,
@@ -10656,7 +10656,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_FLEET_PREPARATION.png",
         "en": "./assets/en/coalition/VERITAS_FLEET_PREPARATION.png",
-        "jp": "./assets/cn/coalition/VERITAS_FLEET_PREPARATION.png",
+        "jp": "./assets/jp/coalition/VERITAS_FLEET_PREPARATION.png",
         "tw": "./assets/cn/coalition/VERITAS_FLEET_PREPARATION.png"
       }
     },
@@ -10757,9 +10757,9 @@
           235
         ],
         "jp": [
-          662,
-          212,
-          720,
+          673,
+          213,
+          710,
           234
         ],
         "tw": [
@@ -10781,9 +10781,9 @@
           124
         ],
         "jp": [
-          114,
-          121,
-          133
+          98,
+          106,
+          119
         ],
         "tw": [
           114,
@@ -10805,9 +10805,9 @@
           235
         ],
         "jp": [
-          662,
-          212,
-          720,
+          673,
+          213,
+          710,
           234
         ],
         "tw": [
@@ -10820,7 +10820,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_HARD.png",
         "en": "./assets/en/coalition/VERITAS_HARD.png",
-        "jp": "./assets/cn/coalition/VERITAS_HARD.png",
+        "jp": "./assets/jp/coalition/VERITAS_HARD.png",
         "tw": "./assets/cn/coalition/VERITAS_HARD.png"
       }
     },
@@ -11003,9 +11003,9 @@
           189
         ],
         "jp": [
-          314,
-          166,
-          390,
+          300,
+          167,
+          404,
           187
         ],
         "tw": [
@@ -11027,8 +11027,8 @@
           128
         ],
         "jp": [
-          111,
-          118,
+          112,
+          119,
           131
         ],
         "tw": [
@@ -11051,9 +11051,9 @@
           189
         ],
         "jp": [
-          314,
-          166,
-          390,
+          300,
+          167,
+          404,
           187
         ],
         "tw": [
@@ -11066,7 +11066,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_NORMAL.png",
         "en": "./assets/en/coalition/VERITAS_NORMAL.png",
-        "jp": "./assets/cn/coalition/VERITAS_NORMAL.png",
+        "jp": "./assets/jp/coalition/VERITAS_NORMAL.png",
         "tw": "./assets/cn/coalition/VERITAS_NORMAL.png"
       }
     },
@@ -11167,9 +11167,9 @@
           577
         ],
         "jp": [
-          785,
-          556,
-          876,
+          787,
+          559,
+          873,
           578
         ],
         "tw": [
@@ -11191,9 +11191,9 @@
           138
         ],
         "jp": [
-          117,
-          123,
-          136
+          112,
+          119,
+          131
         ],
         "tw": [
           117,
@@ -11215,9 +11215,9 @@
           577
         ],
         "jp": [
-          785,
-          556,
-          876,
+          787,
+          559,
+          873,
           578
         ],
         "tw": [
@@ -11230,7 +11230,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_SP.png",
         "en": "./assets/en/coalition/VERITAS_SP.png",
-        "jp": "./assets/cn/coalition/VERITAS_SP.png",
+        "jp": "./assets/jp/coalition/VERITAS_SP.png",
         "tw": "./assets/cn/coalition/VERITAS_SP.png"
       }
     },
@@ -11249,9 +11249,9 @@
           409
         ],
         "jp": [
-          1081,
+          1079,
           382,
-          1204,
+          1203,
           409
         ],
         "tw": [
@@ -11273,9 +11273,9 @@
           110
         ],
         "jp": [
-          60,
-          76,
-          105
+          61,
+          78,
+          108
         ],
         "tw": [
           60,
@@ -11297,9 +11297,9 @@
           409
         ],
         "jp": [
-          1081,
+          1079,
           382,
-          1204,
+          1203,
           409
         ],
         "tw": [
@@ -11312,7 +11312,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_SWITCH_MULTI.png",
         "en": "./assets/en/coalition/VERITAS_SWITCH_MULTI.png",
-        "jp": "./assets/cn/coalition/VERITAS_SWITCH_MULTI.png",
+        "jp": "./assets/jp/coalition/VERITAS_SWITCH_MULTI.png",
         "tw": "./assets/cn/coalition/VERITAS_SWITCH_MULTI.png"
       }
     },
@@ -11331,9 +11331,9 @@
           409
         ],
         "jp": [
-          951,
+          950,
           382,
-          1072,
+          1073,
           409
         ],
         "tw": [
@@ -11355,9 +11355,9 @@
           107
         ],
         "jp": [
-          59,
-          74,
-          104
+          60,
+          76,
+          105
         ],
         "tw": [
           59,
@@ -11379,9 +11379,9 @@
           409
         ],
         "jp": [
-          951,
+          950,
           382,
-          1072,
+          1073,
           409
         ],
         "tw": [
@@ -11394,7 +11394,7 @@
       "file": {
         "cn": "./assets/cn/coalition/VERITAS_SWITCH_SINGLE.png",
         "en": "./assets/en/coalition/VERITAS_SWITCH_SINGLE.png",
-        "jp": "./assets/cn/coalition/VERITAS_SWITCH_SINGLE.png",
+        "jp": "./assets/jp/coalition/VERITAS_SWITCH_SINGLE.png",
         "tw": "./assets/cn/coalition/VERITAS_SWITCH_SINGLE.png"
       }
     },
@@ -29602,6 +29602,88 @@
         "tw": "./assets/cn/eventstory/STORY_MIDDLE.png"
       }
     },
+    "VERITAS_FINISHED": {
+      "area": {
+        "cn": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "en": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "jp": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "tw": [
+          1102,
+          668,
+          1146,
+          688
+        ]
+      },
+      "color": {
+        "cn": [
+          88,
+          134,
+          184
+        ],
+        "en": [
+          88,
+          134,
+          184
+        ],
+        "jp": [
+          88,
+          134,
+          184
+        ],
+        "tw": [
+          88,
+          134,
+          184
+        ]
+      },
+      "button": {
+        "cn": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "en": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "jp": [
+          1102,
+          668,
+          1146,
+          688
+        ],
+        "tw": [
+          1102,
+          668,
+          1146,
+          688
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/eventstory/VERITAS_FINISHED.png",
+        "en": "./assets/cn/eventstory/VERITAS_FINISHED.png",
+        "jp": "./assets/cn/eventstory/VERITAS_FINISHED.png",
+        "tw": "./assets/cn/eventstory/VERITAS_FINISHED.png"
+      }
+    },
     "ATTACKER_HP_AREA": {
       "area": {
         "cn": [
@@ -41285,9 +41367,9 @@
           236
         ],
         "jp": [
-          158,
-          214,
-          229
+          156,
+          213,
+          228
         ],
         "tw": [
           158,
@@ -41324,7 +41406,7 @@
       "file": {
         "cn": "./assets/cn/handler/LOGIN_RETURN_SIGN.png",
         "en": "./assets/en/handler/LOGIN_RETURN_SIGN.png",
-        "jp": "./assets/cn/handler/LOGIN_RETURN_SIGN.png",
+        "jp": "./assets/jp/handler/LOGIN_RETURN_SIGN.png",
         "tw": "./assets/cn/handler/LOGIN_RETURN_SIGN.png"
       }
     },
@@ -45016,6 +45098,88 @@
         "en": "./assets/en/handler/VOTE_CANCEL.png",
         "jp": "./assets/jp/handler/VOTE_CANCEL.png",
         "tw": "./assets/cn/handler/VOTE_CANCEL.png"
+      }
+    },
+    "STORY_SKIP_CENTER": {
+      "area": {
+        "cn": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "en": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "jp": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "tw": [
+          274,
+          262,
+          492,
+          423
+        ]
+      },
+      "color": {
+        "cn": [
+          255,
+          255,
+          255
+        ],
+        "en": [
+          255,
+          255,
+          255
+        ],
+        "jp": [
+          255,
+          255,
+          255
+        ],
+        "tw": [
+          255,
+          255,
+          255
+        ]
+      },
+      "button": {
+        "cn": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "en": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "jp": [
+          274,
+          262,
+          492,
+          423
+        ],
+        "tw": [
+          274,
+          262,
+          492,
+          423
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/handler/STORY_SKIP_CENTER.png",
+        "en": "./assets/cn/handler/STORY_SKIP_CENTER.png",
+        "jp": "./assets/cn/handler/STORY_SKIP_CENTER.png",
+        "tw": "./assets/cn/handler/STORY_SKIP_CENTER.png"
       }
     },
     "EQUIP_ENTER_1": {
@@ -52806,6 +52970,88 @@
         "en": "./assets/cn/island_handler/ISLAND_RESTAURANT_ANIMATION_CHECK.png",
         "jp": "./assets/cn/island_handler/ISLAND_RESTAURANT_ANIMATION_CHECK.png",
         "tw": "./assets/cn/island_handler/ISLAND_RESTAURANT_ANIMATION_CHECK.png"
+      }
+    },
+    "ISLAND_RESTAURANT_MENU_POSITION": {
+      "area": {
+        "cn": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "en": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "jp": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "tw": [
+          372,
+          559,
+          403,
+          597
+        ]
+      },
+      "color": {
+        "cn": [
+          218,
+          216,
+          212
+        ],
+        "en": [
+          218,
+          216,
+          212
+        ],
+        "jp": [
+          218,
+          216,
+          212
+        ],
+        "tw": [
+          218,
+          216,
+          212
+        ]
+      },
+      "button": {
+        "cn": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "en": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "jp": [
+          372,
+          559,
+          403,
+          597
+        ],
+        "tw": [
+          372,
+          559,
+          403,
+          597
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/island_handler/ISLAND_RESTAURANT_MENU_POSITION.png",
+        "en": "./assets/cn/island_handler/ISLAND_RESTAURANT_MENU_POSITION.png",
+        "jp": "./assets/cn/island_handler/ISLAND_RESTAURANT_MENU_POSITION.png",
+        "tw": "./assets/cn/island_handler/ISLAND_RESTAURANT_MENU_POSITION.png"
       }
     },
     "FLEET_1_ADVICE": {
@@ -113882,6 +114128,30 @@
         "tw": "./assets/cn/eventstory/TEMPLATE_ALCHEMIST_STORY.png"
       }
     },
+    "TEMPLATE_VERITAS_BATTLE": {
+      "file": {
+        "cn": "./assets/cn/eventstory/TEMPLATE_VERITAS_BATTLE.png",
+        "en": "./assets/cn/eventstory/TEMPLATE_VERITAS_BATTLE.png",
+        "jp": "./assets/cn/eventstory/TEMPLATE_VERITAS_BATTLE.png",
+        "tw": "./assets/cn/eventstory/TEMPLATE_VERITAS_BATTLE.png"
+      }
+    },
+    "TEMPLATE_VERITAS_FINAL": {
+      "file": {
+        "cn": "./assets/cn/eventstory/TEMPLATE_VERITAS_FINAL.png",
+        "en": "./assets/cn/eventstory/TEMPLATE_VERITAS_FINAL.png",
+        "jp": "./assets/cn/eventstory/TEMPLATE_VERITAS_FINAL.png",
+        "tw": "./assets/cn/eventstory/TEMPLATE_VERITAS_FINAL.png"
+      }
+    },
+    "TEMPLATE_VERITAS_STORY_MIDDLE": {
+      "file": {
+        "cn": "./assets/cn/eventstory/TEMPLATE_VERITAS_STORY_MIDDLE.png",
+        "en": "./assets/cn/eventstory/TEMPLATE_VERITAS_STORY_MIDDLE.png",
+        "jp": "./assets/cn/eventstory/TEMPLATE_VERITAS_STORY_MIDDLE.png",
+        "tw": "./assets/cn/eventstory/TEMPLATE_VERITAS_STORY_MIDDLE.png"
+      }
+    },
     "TEMPLATE_MANJUU": {
       "file": {
         "cn": "./assets/cn/handler/TEMPLATE_MANJUU.png",
@@ -114256,6 +114526,30 @@
         "en": "./assets/cn/os/TEMPLATE_ScanningDeviceUpper.png",
         "jp": "./assets/cn/os/TEMPLATE_ScanningDeviceUpper.png",
         "tw": "./assets/cn/os/TEMPLATE_ScanningDeviceUpper.png"
+      }
+    },
+    "TEMPLATE_WALK_COUNTER_1": {
+      "file": {
+        "cn": "./assets/cn/os/TEMPLATE_WALK_COUNTER_1.png",
+        "en": "./assets/cn/os/TEMPLATE_WALK_COUNTER_1.png",
+        "jp": "./assets/cn/os/TEMPLATE_WALK_COUNTER_1.png",
+        "tw": "./assets/cn/os/TEMPLATE_WALK_COUNTER_1.png"
+      }
+    },
+    "TEMPLATE_WALK_COUNTER_2": {
+      "file": {
+        "cn": "./assets/cn/os/TEMPLATE_WALK_COUNTER_2.png",
+        "en": "./assets/cn/os/TEMPLATE_WALK_COUNTER_2.png",
+        "jp": "./assets/cn/os/TEMPLATE_WALK_COUNTER_2.png",
+        "tw": "./assets/cn/os/TEMPLATE_WALK_COUNTER_2.png"
+      }
+    },
+    "TEMPLATE_WALK_COUNTER_3": {
+      "file": {
+        "cn": "./assets/cn/os/TEMPLATE_WALK_COUNTER_3.png",
+        "en": "./assets/cn/os/TEMPLATE_WALK_COUNTER_3.png",
+        "jp": "./assets/cn/os/TEMPLATE_WALK_COUNTER_3.png",
+        "tw": "./assets/cn/os/TEMPLATE_WALK_COUNTER_3.png"
       }
     },
     "TEMPLATE_STORAGE_ABYSSAL": {

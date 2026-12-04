@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from module.base.button import Button
 import module.island.business as business
 import module.island_handler.restaurant as restaurant
+from module.base.button import Button
 
 NOW = datetime(2026, 10, 29, 10, 0, 0)
 
@@ -238,13 +238,13 @@ def test_return_waits_for_cards_after_the_manage_page_appears(monkeypatch, cards
 
     assert state.flags == [(601, False)]
     if cards_load:
-        assert state.delays == [dict(target=NOW + timedelta(hours=1))]
+        assert state.delays == [{'target': NOW + timedelta(hours=1)}]
     else:
-        assert state.delays == [dict(success=False, target=NOW + timedelta(hours=8))]
+        assert state.delays == [{'success': False, 'target': NOW + timedelta(hours=8)}]
     assert list(screenshots) == []
 
 
-@pytest.mark.parametrize('bottom,frames,expected', [
+@pytest.mark.parametrize(('bottom', 'frames', 'expected'), [
     (False, [(603, 85), (603, 91), (603, 88), (603, 88)], True),
     (False, [(603, 88), (604, 88), (604, 88)], True),
     (True, [(601, 525), (601, 522), (601, 522)], True),
@@ -269,7 +269,8 @@ def test_list_navigation_checks_the_named_complete_edge_after_swiping(bottom, fr
 
     main.loop = loop
     assert main._restaurant_swipe_to_end(bottom) is expected
-    assert operations and all(vector == (0, -500 if bottom else 500) for vector in operations)
+    assert operations
+    assert all(vector == (0, -500 if bottom else 500) for vector in operations)
     if expected:
         assert reads == frames
         assert len(operations) == 1

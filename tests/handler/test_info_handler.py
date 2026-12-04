@@ -1,3 +1,4 @@
+# pyright: reportAttributeAccessIssue=false
 """Tests for InfoHandler._continuous_story_skip.
 
 The method only inspects device.click_record, so the handler is built with

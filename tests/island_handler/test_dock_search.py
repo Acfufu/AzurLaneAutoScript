@@ -205,7 +205,7 @@ def make_dragged_main(monkeypatch, specs, unreadable=False):
 
         def scan(self, image):
             state.events.append(('ocr', state.frame))
-            return [replace(character('Card{}'.format(index), grade='unknown' if unreadable else 'A'),
+            return [replace(character(f'Card{index}', grade='unknown' if unreadable else 'A'),
                             button=button)
                     for index, button in enumerate(self.grid.buttons[:self.grid.card_count])]
 
@@ -690,7 +690,7 @@ def test_disabled_identity_still_distinguishes_new_portraits_at_the_same_bottom_
     assert all(card.identity is None for page in pages for card in page)
 
 
-@pytest.mark.parametrize('reverse, origin, changed', [
+@pytest.mark.parametrize(('reverse', 'origin', 'changed'), [
     (False, 206, True), (True, 139, True), (False, 206, False),
 ])
 def test_public_outward_swipe_releases_a_geometric_endpoint_when_occupants_change(
@@ -777,7 +777,7 @@ def test_moving_frames_clear_earlier_incomplete_scan_results_before_timeout(monk
     assert state.elapsed >= 4
 
 
-@pytest.mark.parametrize('reverse, wait_loading, control_method, distance, hold', [
+@pytest.mark.parametrize(('reverse', 'wait_loading', 'control_method', 'distance', 'hold'), [
     (False, True, 'MaaTouch', 226, 0.55), (True, False, 'MaaTouch', 300, 0.55),
     (True, True, 'ADB', 250, 0), (False, False, 'Hermit', 226, 0),
 ])
@@ -816,7 +816,7 @@ def test_public_swipes_share_waiting_and_skip_the_pre_drag_screenshot(
     assert options['hold_duration'] == hold
 
 
-@pytest.mark.parametrize('changed, wait_loading', [(False, True), (True, True), (True, False)])
+@pytest.mark.parametrize(('changed', 'wait_loading'), [(False, True), (True, True), (True, False)])
 def test_public_sort_waits_even_when_the_requested_order_already_matches(monkeypatch, changed, wait_loading):
     main = object.__new__(IslandDock)
     waits = []
@@ -837,7 +837,7 @@ def test_search_settles_boundary_bounce_before_checking_unchanged(monkeypatch, r
     endpoint = (56, 139) if reverse else (56, 206)
     bouncing = (56, 143) if reverse else (56, 200)
     main, state = make_settling_main(monkeypatch, [(endpoint[1], 0, 12)])
-    cards = [character('Card{}'.format(index)) for index in range(12)]
+    cards = [character(f'Card{index}') for index in range(12)]
     events = state.events
 
     def scan(disabled=(), after_drag=False):

@@ -9,12 +9,15 @@ import pytest
 
 import module.island_handler.dock_scanner as scanner_module
 from module.base.button import Button, ButtonGrid
-from module.testing.screenshot import image
-
 from module.island_handler.dock import IslandDock, dock_character_matches
 from module.island_handler.dock_scanner import (
-    ISLAND_DOCK_CARD_GRIDS, EmotionScanner, GradeScanner, IdentityScanner, IslandEmotionCounterOcr,
+    ISLAND_DOCK_CARD_GRIDS,
+    EmotionScanner,
+    GradeScanner,
+    IdentityScanner,
+    IslandEmotionCounterOcr,
 )
+from module.testing.screenshot import image
 
 
 class TestDockSelection:
@@ -91,7 +94,7 @@ def settled_screenshot(monkeypatch):
     monkeypatch.setattr(IslandDock, '_stable_dock_frames', lambda self, skip_first=True: iter([self.dock_grid]))
 
 
-@pytest.mark.parametrize('text, expected', [
+@pytest.mark.parametrize(('text', 'expected'), [
     ('13/15', (0, 0, 0)),
     ('15/15', (0, 0, 0)),
     ('0/150', (0, 150, 150)),
@@ -107,7 +110,7 @@ def test_current_emotion_distinguishes_missing_counter_from_zero(monkeypatch):
     assert scanner.scan(None) == [None, 0]
 
 
-@pytest.mark.parametrize('scores, expected', [
+@pytest.mark.parametrize(('scores', 'expected'), [
     ([('B', 0.96), ('D', 0.99)], 'D'),
     ([('A', 0.604), ('E', 0.9315)], 'E'),
     ([('A', 0.604), ('E', 0.70)], 'unknown'),

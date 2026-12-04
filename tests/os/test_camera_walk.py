@@ -13,7 +13,7 @@ from module.os.camera import OSCamera
 SCREENSHOTS = Path(__file__).resolve().parents[2] / 'collection' / 'os' / 'fleet_walk'
 
 
-@pytest.mark.parametrize('name,expected', [
+@pytest.mark.parametrize(('name', 'expected'), [
     (f'reference/93/counter_{value:02d}_jp', value if value <= 3 else 0)
     for value in range(1, 11)
 ] + [

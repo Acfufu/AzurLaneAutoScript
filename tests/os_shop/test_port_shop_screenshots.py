@@ -1,8 +1,7 @@
 """Port shop golden results; awaiting human review of collection/ images."""
 from module.base.utils import area_offset
-from module.testing.screenshot import image
-
 from module.os_shop.port_shop import PortShop
+from module.testing.screenshot import image
 
 
 def port_shop_items(main):
@@ -15,9 +14,9 @@ def port_shop_items(main):
     ]
     regions = []
     for item in items:
-        regions.append((item.button, '#{}-{} {}'.format(item.grid_row, item.grid_col, item.name)))
+        regions.append((item.button, f'#{item.grid_row}-{item.grid_col} {item.name}'))
         regions.append((area_offset(main.os_shop_items.price_area, offset=item.button[:2]),
-                        'price={} amount={}'.format(item.price, item.amount)))
+                        f'price={item.price} amount={item.amount}'))
     main.device.review(actual, regions)
     return actual
 

@@ -4,7 +4,7 @@ from module.base.decorator import cached_property
 from module.base.timer import Timer
 from module.base.utils import color_similar, get_color
 from module.coalition.ui import CoalitionUI
-from module.eventstory.assets import *
+from module.eventstory.assets import *  # noqa: F403  (data-bundle star import)
 from module.eventstory.eventstory_base import EventStoryBase
 from module.logger import logger
 from module.ui.page import page_coalition

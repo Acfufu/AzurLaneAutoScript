@@ -276,7 +276,7 @@ class IslandRestaurant(IslandDock):
                 if distance[row] > 1:
                     return False
                 rows[row].add(column)
-        return bool(rows[0]) and (not scrollable or len(rows[0]) == 5 and bool(rows[1]))
+        return bool(rows[0]) and (not scrollable or (len(rows[0]) == 5 and bool(rows[1])))
 
     def _restaurant_menu_to_end(self, bottom):
         marker = ISLAND_RESTAURANT_SCROLL_BOTTOM if bottom else ISLAND_RESTAURANT_SCROLL_TOP

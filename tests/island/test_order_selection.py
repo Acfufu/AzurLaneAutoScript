@@ -160,7 +160,8 @@ def test_execute_order_retries_failed_rejection_later():
     main.handle_info_bar = lambda: False
     main.click_order = lambda *args, **kwargs: True
     main.handle_order_cooldown = lambda: False
-    main.scan_current_order_requirements = lambda: {2000: (0, 1, -1)}
+    from module.island.order import OrderRequirementScan
+    main.scan_current_order_requirements = lambda: OrderRequirementScan(requirements={2000: (0, 1, -1)}, readable=True, red_insufficient=False)
     main.is_order_satisfied = lambda *args, **kwargs: False
     main.reject_order = lambda: None
     main.next_runtime = []

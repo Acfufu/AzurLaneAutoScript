@@ -407,7 +407,7 @@ def test_failed_human_search_does_not_suppress_later_places(production):
 
 
 def test_ingredient_restart_retries_human_workers(production, monkeypatch):
-    main, events, _slot, finish = production
+    main, events, slot, finish = production
     main.config.IslandProduction_UseWorkerjuuByDefault = False
     workers = iter((None, character('Chen_Hai')))
 

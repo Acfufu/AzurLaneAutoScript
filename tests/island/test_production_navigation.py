@@ -1,3 +1,6 @@
+# Test doubles attach fake attributes to real classes, which is the point of a
+# double but not something a type checker can verify.
+# pyright: reportAttributeAccessIssue=false, reportOptionalMemberAccess=false
 from types import SimpleNamespace
 
 import numpy as np
@@ -74,7 +77,7 @@ def test_readable_page_is_reused_and_small_residual_motion_uses_current_coordina
     assert state.removed == ['PRODUCTION_NEXT_PAGE_SWIPE']
 
 
-@pytest.mark.parametrize('following, progressed', [
+@pytest.mark.parametrize(('following', 'progressed'), [
     (frame(118), False),
     (frame(names=(502, 601, 602, 603)), True),
 ])
@@ -95,7 +98,7 @@ def test_loading_keeps_the_positions_of_buildings_with_readable_names(monkeypatc
     assert main.slot_grids[501].buttons[0].area == (793, 363, 879, 449)
 
 
-@pytest.mark.parametrize('reverse, names, positions', [
+@pytest.mark.parametrize(('reverse', 'names', 'positions'), [
     (True, (101, 102, 201, 401), [140, 140, 140, 140, 70]),
     (False, (604, 703, 704, 705, 706, 901), [111, 119, 123]),
 ])
@@ -138,7 +141,7 @@ def test_island_home_entry_waits_for_the_production_list_to_settle(monkeypatch):
     assert state.drags == []
 
 
-@pytest.mark.parametrize('reverse, control, dy, hold', [(False, 'MaaTouch', -372, 0.55), (True, 'ADB', 465, 0)])
+@pytest.mark.parametrize(('reverse', 'control', 'dy', 'hold'), [(False, 'MaaTouch', -372, 0.55), (True, 'ADB', 465, 0)])
 def test_swipe_recovers_on_the_same_page_after_release(monkeypatch, reverse, control, dy, hold):
     # The list stays blank for over six seconds, then an entry window appears while it loads.
     following = [frame(names=())] * 32 + [frame(popup='entry'), frame(145)]

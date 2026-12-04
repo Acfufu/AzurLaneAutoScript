@@ -9,7 +9,7 @@ import pytest
 
 import module.island_handler.recipe as recipe_module
 from module.base.button import ButtonGrid
-from module.island_handler.recipe import IslandRecipe, RECIPE_DELTA, RECIPE_SIZE
+from module.island_handler.recipe import RECIPE_DELTA, RECIPE_SIZE, IslandRecipe
 
 
 def page(recipe_ids, origin=(181, 114), has_next=False):
@@ -245,7 +245,7 @@ def test_recipe_geometry_and_ids_share_the_current_frame():
     assert main.recipe_grid.buttons[0].area == (181, 110, 461, 244)
 
 
-@pytest.mark.parametrize('method, control, dy', [
+@pytest.mark.parametrize(('method', 'control', 'dy'), [
     ('next_recipe_page', 'ADB', -390), ('prev_recipe_page', 'MaaTouch', 440),
 ])
 def test_recipe_drag_in_the_margin_returns_current_rows_after_release(method, control, dy):

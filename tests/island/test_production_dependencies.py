@@ -390,6 +390,7 @@ def test_order_submission_does_not_request_full_check(submitted):
     main.handle_info_bar = lambda: None
     main.click_order = lambda *args, **kwargs: True
     main.appear = lambda *args, **kwargs: False
+    main.handle_order_cooldown = lambda: False
     from module.island.order import OrderRequirementScan
     main.scan_current_order_requirements = lambda: OrderRequirementScan(requirements={}, readable=True, red_insufficient=False)
     main.is_order_satisfied = lambda *args, **kwargs: True

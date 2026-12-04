@@ -50,6 +50,7 @@ class ClaimDevice:
 
 def make_main(monkeypatch, frames):
     device = ClaimDevice(frames)
+    slot_button_stub: list = [None]
     monkeypatch.setattr(timer_module, 'time', lambda: device.now)
     main = object.__new__(IslandProduction)
     main.device = device
@@ -88,9 +89,10 @@ def make_main(monkeypatch, frames):
     main.match_template_color = match_template_color
     main.interval_reset = lambda button: intervals.pop(getattr(button, 'name', str(button)), None)
     main.is_slot_finished = lambda button: True
+    main._get_production_slot_button = lambda slot_id: slot_button_stub[0]
     main.is_enter_window_shown = lambda: bool(state().get('enter'))
     main.handle_island_additional = lambda: False
-    return main, device
+    return main, device, slot_button_stub
 
 
 def test_claim_backs_out_of_product_select_window(monkeypatch):
@@ -103,10 +105,11 @@ def test_claim_backs_out_of_product_select_window(monkeypatch):
         *({'product': True, BACK_ARROW_WHITE.name: True} for _ in range(8)),
         {MANAGE: True},
     ]
-    main, device = make_main(monkeypatch, frames)
+    main, device, slot_button_stub = make_main(monkeypatch, frames)
     slot = SimpleNamespace(name='SLOT_402_3_0')
+    slot_button_stub[0] = slot
 
-    assert main.claim_slot_reward(slot) is True
+    assert main.claim_slot_reward(slot, 9023) is True
     assert device.clicks == ['ISLAND_PRODUCTION_RECEIVE', 'SLOT_402_3_0', BACK_ARROW_WHITE.name]
     assert ISLAND_CLICK_SAFE_AREA.name not in device.clicks
     assert ISLAND_PRODUCTION_RERUN.name not in device.clicks
@@ -122,10 +125,11 @@ def test_claim_still_closes_worker_select_window(monkeypatch):
         *({'enter': True} for _ in range(8)),
         {MANAGE: True},
     ]
-    main, device = make_main(monkeypatch, frames)
+    main, device, slot_button_stub = make_main(monkeypatch, frames)
     slot = SimpleNamespace(name='SLOT_101_0_0')
+    slot_button_stub[0] = slot
 
-    assert main.claim_slot_reward(slot) is True
+    assert main.claim_slot_reward(slot, 9011) is True
     # The safe-area click repeats once per frame while the window stays up.
     assert device.clicks[:2] == ['ISLAND_PRODUCTION_RECEIVE', 'SLOT_101_0_0']
     assert ISLAND_CLICK_SAFE_AREA.name in device.clicks
@@ -142,8 +146,9 @@ def test_claim_window_cannot_loop_forever(monkeypatch, window_key):
         {MANAGE: True},
         *({window_key: True, BACK_ARROW_WHITE.name: False} for _ in range(400)),
     ]
-    main, _device = make_main(monkeypatch, frames)
+    main, _device, slot_button_stub = make_main(monkeypatch, frames)
     slot = SimpleNamespace(name='SLOT_X')
+    slot_button_stub[0] = slot
 
     with pytest.raises(AssertionError, match='claim loop did not terminate'):
-        main.claim_slot_reward(slot)
+        main.claim_slot_reward(slot, 9011)

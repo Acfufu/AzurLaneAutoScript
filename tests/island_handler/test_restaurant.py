@@ -38,7 +38,7 @@ def menu_endpoint_frames(original):
 
 class TestMenuJP:
     @pytest.mark.parametrize('dx', [0, 150])
-    @pytest.mark.parametrize('background,track,expected', [
+    @pytest.mark.parametrize(('background', 'track', 'expected'), [
         (220, 95, True),
         (220, 145, True),
         (220, 220, False),
@@ -157,7 +157,8 @@ class TestMenuJP:
 
         move = main.swipe_top_to_bottom if bottom else main.swipe_bottom_to_top
         assert move()
-        assert len(visited) == 3 and main.device.image is end
+        assert len(visited) == 3
+        assert main.device.image is end
         assert len(main.device.clicks) == 1
         assert not main.device.drags
 
