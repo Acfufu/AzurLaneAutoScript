@@ -169,13 +169,21 @@ jobs:
           # POST /pulls runs under the same permission model and is what the
           # mainstream PR-creating actions use. A 422 "A pull request
           # already exists" lands in the elif like a failed create.
-          if gh api --method POST "repos/${{ github.repository }}/pulls" \
+          if response=$(gh api --method POST "repos/${{ github.repository }}/pulls" \
               -f title="$TITLE" \
               -f head="$BRANCH" \
               -f base=master \
-              -f body="$BODY"; then
-            echo "sync PR created"
-          elif [ "$(gh pr list --head "$BRANCH" --state open --json number -q 'length')" = "1" ]; then
+              -f body="$BODY"); then
+            echo "sync PR created: $response"
+          # `--repo` is load-bearing: the workspace checkout tracks
+          # upstream/master after `checkout -B ... upstream/master`, and gh's
+          # git-remote inference prefers the `upstream` remote — without it the
+          # fallback queried LmeSzinc, found no PR there, and failed the job
+          # for 8 days (2026-11-27 → 12-04) while PR #1 was open all along.
+          # The 422 body naming "already exists" is also accepted directly:
+          # it is the canonical already-open signal from the create call.
+          elif [ "$(gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --state open --json number -q 'length')" = "1" ] \
+              || grep -qi "A pull request already exists" <<<"${response:-}"; then
             echo "PR already open — nothing to do"
           else
             echo "::error title=Sync PR::REST pull create failed (see response above)."
