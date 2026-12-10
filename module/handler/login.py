@@ -63,6 +63,41 @@ def _login_main_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) 
     return ctx.owner.ui_page_main_popups(get_ship=(args or {}).get("get_ship", True))
 
 
+# HMS GameServiceKit notice dialog (forensics 2026-12-11, docs/forensics-2026-12-11-hms-notice.md):
+# server-pushed image notice rendered by com.huawei.hwid over the login page. ALAS has no
+# template for it (LOGIN_CHECK similarity 0.2571) and the login flow timed out 240s -> worker
+# exit(1). Blocked at DNS layer (AdGuard, jgw-drcn.jos.dbankcloud.cn); this rule is the cheap
+# fallback for when that block is gone or Huawei renames the domain. BACK key: the dialog
+# activity (JosNoticeDialogActivity) has no onBackPressed override, so BACK finishes it
+# without writing the "hide today" shield.
+_HMS_NOTICE_XPATH = '//*[@package="com.huawei.hwid" and contains(@resource-id, "com.huawei.hms.game:id/notice_")]'
+_HMS_BACK_INTERVAL = 5
+
+
+def _hms_notice_back(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
+    """Detect an HMS notice dialog on screen and dismiss it with the BACK key.
+
+    Detection goes through the UI hierarchy (dialog content is a server image; the
+    carrying window package + notice_* resource ids are the stable identity). The
+    owner timer throttles both the hierarchy dump and the BACK retry cadence — it
+    resets on every dump, not only on hits, or a popup-free login would re-dump
+    every frame once the interval elapsed.
+    """
+    owner = ctx.owner
+    timer: Timer = owner._flow_hms_notice_timer
+    if not timer.reached():
+        return False
+    timer.reset()
+    owner.device.dump_hierarchy()
+    if not owner.device.xpath_to_button(_HMS_NOTICE_XPATH).exist:
+        return False
+    logger.info("HMS notice dialog detected, dispatching BACK key")
+    owner.device.adb_shell(["input", "keyevent", "4"])
+    owner.device.stuck_record_clear()
+    owner.device.sleep(1)
+    return True
+
+
 def make_app_login(get_ship: bool = True) -> dict[str, Any]:
     """APP_LOGIN: transcribed from the original `_handle_app_login` loop (L31-94)."""
     return {
@@ -78,6 +113,9 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:
                 "rules": [
                     # L33-36: orientation every 5s (never handles, falls through)
                     {"name": "orientation", "action": {"call_if": _orientation_check}},
+                    # HMS notice dialog (2026-12-11 incident): BACK-key fallback for the
+                    # DNS-level block. Sits before click_login because the dialog covers it.
+                    {"name": "hms_notice", "action": {"call_if": _hms_notice_back}},
                     # L49-53: match template color, click, do not short-circuit
                     {"name": "click_login",
                      "check": {"template": LOGIN_CHECK, "offset": (30, 30), "interval": 5},
@@ -143,6 +181,7 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:
 
 class LoginHandler(UI):
     _flow_orientation_timer = Timer(5)
+    _flow_hms_notice_timer = Timer(_HMS_BACK_INTERVAL)
 
     def _handle_app_login(self):
         """
@@ -240,3 +279,4 @@ class LoginHandler(UI):
 def _flow_orientation_timer_reset(owner: LoginHandler) -> None:
     """Start the flow's orientation timer fresh per login attempt."""
     owner._flow_orientation_timer.reset()
+    owner._flow_hms_notice_timer.reset()

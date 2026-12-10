@@ -61,6 +61,7 @@ class ScriptedOwner:
         self.plan = plan
         self.config = SimpleNamespace(SERVER="cn")
         self._flow_orientation_timer = FakeTimer()
+        self._flow_hms_notice_timer = FakeTimer()
 
     def _state(self) -> dict:
         # skip_first flows evaluate before the first screenshot (tick 0): treat as tick 1
@@ -448,6 +449,78 @@ def test_app_login_timeout_raises_without_main():
     flow["states"]["login"]["on_timeout"] = {"seconds": 0.05, "count": 2, "mode": "raise"}
     with pytest.raises(FlowTimeoutError):
         FlowEngine(owner=owner, device=device).run(flow)
+
+
+def test_app_login_hms_notice_rule_dispatches_back_key():
+    """HMS notice dialog on screen -> BACK key dispatched (repeatedly until gone)."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+    device = FakeDevice()
+
+    class AlwaysTimer:
+        def reached(self):
+            return True
+
+        def reset(self):
+            return self
+
+    class Owner(ScriptedOwner):
+        def __init__(self, device, plan):
+            super().__init__(device, plan)
+            self.hms_noticed = True
+            self._flow_hms_notice_timer = AlwaysTimer()
+
+    owner = Owner(device, [{"present": ()}] * 40)
+    flow["states"]["login"]["on_timeout"] = {"seconds": 0.05, "count": 2, "mode": "raise"}
+    # device-level stubs the rule needs (FakeDevice has no hierarchy/adb API);
+    # the stubbed dialog never disappears, so the flow ends in timeout and the
+    # assertions cover what happened along the way
+    device.dump_hierarchy = lambda: device.calls.append(("dump_hierarchy",)) or "hierarchy"
+    device.xpath_to_button = lambda xpath: SimpleNamespace(exist=True, name="hms_notice")
+    device.adb_shell = lambda cmd, **k: device.calls.append(("adb_shell", tuple(cmd)))
+    device.stuck_record_clear = lambda: device.calls.append(("stuck_record_clear",))
+    with pytest.raises(FlowTimeoutError):
+        FlowEngine(owner=owner, device=device).run(flow)
+    backs = [c for c in device.calls if c[0] == "adb_shell" and "4" in c[1]]
+    dumps = [c for c in device.calls if c[0] == "dump_hierarchy"]
+    assert backs, "BACK key never dispatched"
+    assert dumps, "hierarchy never dumped"
+
+
+def test_app_login_hms_rule_silent_when_absent():
+    """No HMS notice (the DNS-block steady state) -> no adb_shell calls, login proceeds."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+    device = FakeDevice()
+
+    class Owner(ScriptedOwner):
+        def __init__(self, device, plan):
+            super().__init__(device, plan)
+            self.hms_noticed = False
+            # real Timer semantics via FakeTimer from ScriptedOwner: reached()=False,
+            # so the rule dumps nothing and never acts — also assert no dump spam
+            self.dump_count = 0
+
+        def dump_hierarchy(self):
+            self.dump_count += 1
+            return "hierarchy"
+
+        def xpath_to_button(self, xpath):
+            return SimpleNamespace(exist=self.hms_noticed, name="hms_notice")
+
+    # tick1-2: LOGIN_CHECK present; then page_main -> exit
+    plan = [{"present": ("LOGIN_CHECK",)}, {"present": ("LOGIN_CHECK",)}, {"present": ("page_main",)}] + [
+        {"present": ("page_main",)} for _ in range(20)
+    ]
+    owner = Owner(device, plan)
+    device.dump_hierarchy = lambda: owner.dump_hierarchy()
+    device.xpath_to_button = lambda xpath: owner.xpath_to_button(xpath)
+    result = FlowEngine(owner=owner, device=device).run(flow)
+    assert result is True
+    assert not [c for c in device.calls if c[0] == "adb_shell"], "BACK sent without HMS dialog"
+    assert owner.dump_count == 0, "hierarchy dumped although FakeTimer never reached"
 
 
 def test_popups_group_valid_and_structure():
