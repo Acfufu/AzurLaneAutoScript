@@ -11398,6 +11398,170 @@
         "tw": "./assets/tw/coalition/VERITAS_SWITCH_SINGLE.png"
       }
     },
+    "VERITAS_FROM_MAIN": {
+      "area": {
+        "cn": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "en": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "jp": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "tw": [
+          501,
+          583,
+          548,
+          619
+        ]
+      },
+      "color": {
+        "cn": [
+          192,
+          189,
+          207
+        ],
+        "en": [
+          192,
+          189,
+          207
+        ],
+        "jp": [
+          192,
+          189,
+          207
+        ],
+        "tw": [
+          192,
+          189,
+          207
+        ]
+      },
+      "button": {
+        "cn": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "en": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "jp": [
+          501,
+          583,
+          548,
+          619
+        ],
+        "tw": [
+          501,
+          583,
+          548,
+          619
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/coalition/VERITAS_FROM_MAIN.png",
+        "en": "./assets/cn/coalition/VERITAS_FROM_MAIN.png",
+        "jp": "./assets/cn/coalition/VERITAS_FROM_MAIN.png",
+        "tw": "./assets/cn/coalition/VERITAS_FROM_MAIN.png"
+      }
+    },
+    "VERITAS_FROM_MAIN_WHITE": {
+      "area": {
+        "cn": [
+          1179,
+          462,
+          1231,
+          504
+        ],
+        "en": [
+          1179,
+          462,
+          1231,
+          504
+        ],
+        "jp": [
+          1179,
+          462,
+          1231,
+          504
+        ],
+        "tw": [
+          1179,
+          462,
+          1231,
+          504
+        ]
+      },
+      "color": {
+        "cn": [
+          127,
+          222,
+          255
+        ],
+        "en": [
+          127,
+          222,
+          255
+        ],
+        "jp": [
+          127,
+          222,
+          255
+        ],
+        "tw": [
+          127,
+          222,
+          255
+        ]
+      },
+      "button": {
+        "cn": [
+          1025,
+          359,
+          1099,
+          410
+        ],
+        "en": [
+          1025,
+          359,
+          1099,
+          410
+        ],
+        "jp": [
+          1025,
+          359,
+          1099,
+          410
+        ],
+        "tw": [
+          1025,
+          359,
+          1099,
+          410
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/coalition/VERITAS_FROM_MAIN_WHITE.png",
+        "en": "./assets/cn/coalition/VERITAS_FROM_MAIN_WHITE.png",
+        "jp": "./assets/cn/coalition/VERITAS_FROM_MAIN_WHITE.png",
+        "tw": "./assets/cn/coalition/VERITAS_FROM_MAIN_WHITE.png"
+      }
+    },
     "ALCHEMIST_MATERIAL_CONFIRM": {
       "area": {
         "cn": [
@@ -27634,6 +27798,88 @@
         "tw": "./assets/cn/event/MAIN_GOTO_ESCORT.png"
       }
     },
+    "OCR_EVENT_TITLE": {
+      "area": {
+        "cn": [
+          206,
+          72,
+          473,
+          104
+        ],
+        "en": [
+          206,
+          72,
+          540,
+          104
+        ],
+        "jp": [
+          206,
+          72,
+          473,
+          104
+        ],
+        "tw": [
+          206,
+          72,
+          473,
+          104
+        ]
+      },
+      "color": {
+        "cn": [
+          255,
+          255,
+          255
+        ],
+        "en": [
+          255,
+          255,
+          255
+        ],
+        "jp": [
+          255,
+          255,
+          255
+        ],
+        "tw": [
+          255,
+          255,
+          255
+        ]
+      },
+      "button": {
+        "cn": [
+          206,
+          72,
+          473,
+          104
+        ],
+        "en": [
+          206,
+          72,
+          540,
+          104
+        ],
+        "jp": [
+          206,
+          72,
+          473,
+          104
+        ],
+        "tw": [
+          206,
+          72,
+          473,
+          104
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/event/OCR_EVENT_TITLE.png",
+        "en": "./assets/en/event/OCR_EVENT_TITLE.png",
+        "jp": "./assets/jp/event/OCR_EVENT_TITLE.png",
+        "tw": "./assets/tw/event/OCR_EVENT_TITLE.png"
+      }
+    },
     "ASIDE_NEXT_PAGE": {
       "area": {
         "cn": [
@@ -38064,9 +38310,9 @@
         ],
         "jp": [
           834,
-          586,
-          903,
-          604
+          587,
+          899,
+          607
         ],
         "tw": [
           847,
@@ -38087,9 +38333,9 @@
           103
         ],
         "jp": [
-          116,
-          120,
-          123
+          99,
+          97,
+          103
         ],
         "tw": [
           98,
@@ -38112,9 +38358,9 @@
         ],
         "jp": [
           834,
-          586,
-          903,
-          604
+          587,
+          899,
+          607
         ],
         "tw": [
           847,
@@ -38126,17 +38372,17 @@
       "file": {
         "cn": "./assets/cn/handler/AUTO_SEARCH_TITLE.png",
         "en": "./assets/en/handler/AUTO_SEARCH_TITLE.png",
-        "jp": "./assets/jp/handler/AUTO_SEARCH_TITLE.gif",
+        "jp": "./assets/jp/handler/AUTO_SEARCH_TITLE.png",
         "tw": "./assets/tw/handler/AUTO_SEARCH_TITLE.png"
       }
     },
     "AUTO_SEARCH_TITLE2": {
       "area": {
         "cn": [
-          834,
-          587,
-          899,
-          607
+          782,
+          589,
+          841,
+          606
         ],
         "en": [
           782,
@@ -38146,22 +38392,22 @@
         ],
         "jp": [
           834,
-          587,
-          899,
-          607
+          586,
+          903,
+          604
         ],
         "tw": [
-          834,
-          587,
-          899,
-          607
+          782,
+          589,
+          841,
+          606
         ]
       },
       "color": {
         "cn": [
-          104,
-          101,
-          106
+          91,
+          94,
+          102
         ],
         "en": [
           91,
@@ -38169,22 +38415,22 @@
           102
         ],
         "jp": [
-          104,
-          101,
-          106
+          105,
+          102,
+          103
         ],
         "tw": [
-          104,
-          101,
-          106
+          91,
+          94,
+          102
         ]
       },
       "button": {
         "cn": [
-          834,
-          587,
-          899,
-          607
+          782,
+          589,
+          841,
+          606
         ],
         "en": [
           782,
@@ -38194,21 +38440,21 @@
         ],
         "jp": [
           834,
-          587,
-          899,
-          607
+          586,
+          903,
+          604
         ],
         "tw": [
-          834,
-          587,
-          899,
-          607
+          782,
+          589,
+          841,
+          606
         ]
       },
       "file": {
         "cn": "./assets/cn/handler/AUTO_SEARCH_TITLE2.png",
         "en": "./assets/en/handler/AUTO_SEARCH_TITLE2.png",
-        "jp": "./assets/cn/handler/AUTO_SEARCH_TITLE2.png",
+        "jp": "./assets/jp/handler/AUTO_SEARCH_TITLE2.png",
         "tw": "./assets/cn/handler/AUTO_SEARCH_TITLE2.png"
       }
     },
@@ -41337,10 +41583,10 @@
           47
         ],
         "en": [
-          1,
-          7,
-          118,
-          39
+          8,
+          23,
+          103,
+          67
         ],
         "jp": [
           1,
@@ -41362,9 +41608,9 @@
           229
         ],
         "en": [
-          176,
-          223,
-          236
+          182,
+          224,
+          234
         ],
         "jp": [
           156,
@@ -41385,10 +41631,10 @@
           47
         ],
         "en": [
-          1,
-          7,
-          118,
-          39
+          8,
+          23,
+          103,
+          67
         ],
         "jp": [
           1,
@@ -44877,7 +45123,7 @@
         "tw": [
           688,
           316,
-          782,
+          781,
           338
         ]
       },
@@ -44898,9 +45144,9 @@
           116
         ],
         "tw": [
-          159,
-          150,
-          97
+          162,
+          152,
+          90
         ]
       },
       "button": {
@@ -44925,7 +45171,7 @@
         "tw": [
           688,
           316,
-          782,
+          781,
           338
         ]
       },
@@ -44957,10 +45203,10 @@
           209
         ],
         "tw": [
-          782,
-          440,
-          799,
-          456
+          696,
+          185,
+          719,
+          207
         ]
       },
       "color": {
@@ -44980,9 +45226,9 @@
           65
         ],
         "tw": [
-          34,
-          40,
-          48
+          36,
+          51,
+          74
         ]
       },
       "button": {
@@ -45005,10 +45251,10 @@
           209
         ],
         "tw": [
-          782,
-          440,
-          799,
-          456
+          696,
+          185,
+          719,
+          207
         ]
       },
       "file": {
@@ -45180,6 +45426,88 @@
         "en": "./assets/cn/handler/STORY_SKIP_CENTER.png",
         "jp": "./assets/cn/handler/STORY_SKIP_CENTER.png",
         "tw": "./assets/cn/handler/STORY_SKIP_CENTER.png"
+      }
+    },
+    "OPENGL_WARNING_POPUP": {
+      "area": {
+        "cn": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "en": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "jp": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "tw": [
+          523,
+          318,
+          612,
+          341
+        ]
+      },
+      "color": {
+        "cn": [
+          136,
+          145,
+          151
+        ],
+        "en": [
+          136,
+          145,
+          151
+        ],
+        "jp": [
+          136,
+          145,
+          151
+        ],
+        "tw": [
+          136,
+          145,
+          151
+        ]
+      },
+      "button": {
+        "cn": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "en": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "jp": [
+          523,
+          318,
+          612,
+          341
+        ],
+        "tw": [
+          523,
+          318,
+          612,
+          341
+        ]
+      },
+      "file": {
+        "cn": "./assets/cn/handler/OPENGL_WARNING_POPUP.png",
+        "en": "./assets/cn/handler/OPENGL_WARNING_POPUP.png",
+        "jp": "./assets/cn/handler/OPENGL_WARNING_POPUP.png",
+        "tw": "./assets/cn/handler/OPENGL_WARNING_POPUP.png"
       }
     },
     "EQUIP_ENTER_1": {
@@ -66628,9 +66956,9 @@
           88
         ],
         "tw": [
-          185,
-          98,
-          88
+          184,
+          101,
+          91
         ]
       },
       "button": {
@@ -66663,7 +66991,7 @@
         "cn": "./assets/cn/os_ash/META_AUTO_ATTACK_CONFIRM.png",
         "en": "./assets/en/os_ash/META_AUTO_ATTACK_CONFIRM.png",
         "jp": "./assets/cn/os_ash/META_AUTO_ATTACK_CONFIRM.png",
-        "tw": "./assets/cn/os_ash/META_AUTO_ATTACK_CONFIRM.png"
+        "tw": "./assets/tw/os_ash/META_AUTO_ATTACK_CONFIRM.png"
       }
     },
     "META_AUTO_ATTACK_START": {
@@ -71138,9 +71466,9 @@
           116
         ],
         "tw": [
-          113,
-          111,
-          132
+          119,
+          117,
+          137
         ]
       },
       "button": {
@@ -71173,7 +71501,7 @@
         "cn": "./assets/cn/os_handler/OS_MONTHBOSS_HARD.png",
         "en": "./assets/en/os_handler/OS_MONTHBOSS_HARD.png",
         "jp": "./assets/jp/os_handler/OS_MONTHBOSS_HARD.png",
-        "tw": "./assets/cn/os_handler/OS_MONTHBOSS_HARD.png"
+        "tw": "./assets/tw/os_handler/OS_MONTHBOSS_HARD.png"
       }
     },
     "OS_MONTHBOSS_NORMAL": {
@@ -72005,10 +72333,10 @@
           258
         ],
         "en": [
-          384,
-          231,
-          508,
-          244
+          377,
+          230,
+          537,
+          246
         ],
         "jp": [
           358,
@@ -72030,9 +72358,9 @@
           161
         ],
         "en": [
-          147,
-          151,
-          161
+          170,
+          175,
+          182
         ],
         "jp": [
           131,
@@ -117278,6 +117606,38 @@
         "en": "./assets/cn/template/TEMPLATE_SIREN_TempestaGhostBoss02.gif",
         "jp": "./assets/cn/template/TEMPLATE_SIREN_TempestaGhostBoss02.gif",
         "tw": "./assets/cn/template/TEMPLATE_SIREN_TempestaGhostBoss02.gif"
+      }
+    },
+    "TEMPLATE_SIREN_DunkerqueAlter": {
+      "file": {
+        "cn": "./assets/cn/template/TEMPLATE_SIREN_DunkerqueAlter.gif",
+        "en": "./assets/cn/template/TEMPLATE_SIREN_DunkerqueAlter.gif",
+        "jp": "./assets/cn/template/TEMPLATE_SIREN_DunkerqueAlter.gif",
+        "tw": "./assets/cn/template/TEMPLATE_SIREN_DunkerqueAlter.gif"
+      }
+    },
+    "TEMPLATE_SIREN_FochAlter": {
+      "file": {
+        "cn": "./assets/cn/template/TEMPLATE_SIREN_FochAlter.gif",
+        "en": "./assets/cn/template/TEMPLATE_SIREN_FochAlter.gif",
+        "jp": "./assets/cn/template/TEMPLATE_SIREN_FochAlter.gif",
+        "tw": "./assets/cn/template/TEMPLATE_SIREN_FochAlter.gif"
+      }
+    },
+    "TEMPLATE_SIREN_FortuneAlter": {
+      "file": {
+        "cn": "./assets/cn/template/TEMPLATE_SIREN_FortuneAlter.gif",
+        "en": "./assets/cn/template/TEMPLATE_SIREN_FortuneAlter.gif",
+        "jp": "./assets/cn/template/TEMPLATE_SIREN_FortuneAlter.gif",
+        "tw": "./assets/cn/template/TEMPLATE_SIREN_FortuneAlter.gif"
+      }
+    },
+    "TEMPLATE_SIREN_KersaintAlter": {
+      "file": {
+        "cn": "./assets/cn/template/TEMPLATE_SIREN_KersaintAlter.gif",
+        "en": "./assets/cn/template/TEMPLATE_SIREN_KersaintAlter.gif",
+        "jp": "./assets/cn/template/TEMPLATE_SIREN_KersaintAlter.gif",
+        "tw": "./assets/cn/template/TEMPLATE_SIREN_KersaintAlter.gif"
       }
     },
     "TEMPLATE_ABYSSAL_REFRAIN": {

@@ -68,7 +68,10 @@ class CampaignRun(CampaignEvent):
         Returns:
             bool: If load.
         """
-        if hasattr(self, 'name') and name == self.name:
+        # Same (folder, name) already loaded: skip reload. Upstream 2026-12
+        # (#6244-era capsule rerun) added the folder to the key — the same
+        # stage name in two events must not share a cached module.
+        if hasattr(self, 'name') and (folder, name) == (self.folder, self.name):
             return False
 
         self.name = name

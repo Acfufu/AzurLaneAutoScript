@@ -12,7 +12,7 @@ from module.os_shop.item import CounterOcr
 
 
 class TestFormatResult:
-    @pytest.mark.parametrize('result, expected', [
+    @pytest.mark.parametrize(('result', 'expected'), [
         ('14/15', [14, 15]),
         ('0/0', [0, 0]),
         ('01/02', [1, 2]),
@@ -49,7 +49,7 @@ class TestCounterOcrFormatting:
     def test_single_result(self):
         assert self.ocr_result('14/15') == [14, 15]
 
-    @pytest.mark.parametrize('raw, expected', [
+    @pytest.mark.parametrize(('raw', 'expected'), [
         ('I4/IS', '14/15'),
         ('DB/SB', '08/58'),
         ('I/D/S/B', '1/0/5/8'),

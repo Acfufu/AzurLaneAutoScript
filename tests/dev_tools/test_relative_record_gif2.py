@@ -25,6 +25,6 @@ class TestRelativeRecordGif(TestCase):
                 record.run_by_size((15, 18))
             gif, = Path(record.folder).glob('*.gif')
             template = Template(str(gif))
-            self.assertEqual(len(template.image), 4)  # Includes horizontal flips.
+            assert len(template.image) == 4  # Includes horizontal flips.
             for image in images:
-                self.assertTrue(template.match(image))
+                assert template.match(image)

@@ -78,11 +78,14 @@ def map_files(event):
     files = []
     for file in os.listdir(folder):
         name, ext = os.path.splitext(file)
-        if ext != '.py':
+        # Map data lives in .yaml since Phase 4A; legacy .py maps (and their
+        # logic fragments) still count so unconverted events keep working.
+        if ext not in ('.py', '.yaml'):
             continue
         if name == 'campaign_base':
             continue
-        files.append(name)
+        if name not in files:
+            files.append(name)
     return files
 
 

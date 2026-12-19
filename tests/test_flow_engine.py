@@ -526,7 +526,7 @@ def test_app_login_hms_rule_silent_when_absent():
 def test_popups_group_valid_and_structure():
     from module.ui.ui import popups_main
 
-    group = popups_main(get_ship=True)
+    group = popups_main()
     assert group
     assert isinstance(group, list)
     # the group is a list of rule dicts with either check or call_if

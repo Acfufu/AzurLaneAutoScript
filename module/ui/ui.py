@@ -42,10 +42,7 @@ from module.ui.assets_bridge import (
     RAID_FLEET_PREPARATION,
     RESET_FLEET_PREPARATION,
     RESET_TICKET_POPUP,
-    RPG_GOTO_STAGE,
-    RPG_GOTO_STORY,
     RPG_HOME,
-    RPG_LEAVE_CITY,
     WITHDRAW,
 )
 from module.ui.page import (

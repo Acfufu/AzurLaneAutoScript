@@ -300,6 +300,9 @@ def _load_data(folder, name, yaml_path):
         # no logic fragment: synthesize the class shell, pattern methods are
         # attached below
         Campaign = type('Campaign', (base_cls,), {})
+    # Report the campaign module identity (legacy .py imports did this for
+    # free); keeps tracebacks/diagnostics pointing at campaign.<folder>.<name>.
+    Campaign.__module__ = shim.__name__
     Campaign.MAP = MAP
     # Phase 456: synthesize declarative battle methods onto the Campaign class
     for bname, bspec in data.get('battles', {}).items():

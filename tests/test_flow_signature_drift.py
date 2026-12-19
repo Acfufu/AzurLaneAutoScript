@@ -31,7 +31,10 @@ HANDLER_DIR = Path(__file__).resolve().parents[1] / "module" / "handler"
 DEFENSIVE_CALLS: dict[str, dict[str, str]] = {
     # upstream L123: `hasattr(self, "is_combat_loading") and self.is_combat_loading()`;
     # defined on Combat (module/combat/combat.py), mixed in only by combat tasks
-    "enemy_searching": {"is_combat_loading": "hasattr-guarded Combat mixin call"},
+    "enemy_searching": {"is_combat_loading": "hasattr-guarded Combat mixin call",
+                        # upstream 2026-12-16: W16 enters combat without the enemy-searching
+                        # animation; same hasattr-guarded Combat mixin pattern
+                        "is_combat_executing": "hasattr-guarded Combat mixin call"},
 }
 
 

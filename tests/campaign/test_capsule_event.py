@@ -5,9 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from alas import AzurLaneAutoScript
+# This fork's app shell dispatches tasks through module.alas._resolve_task
+# (TASK_REGISTRY), not hand-written alas.py methods; the fixture wires the
+# task classes directly.
+from module.alas import AzurLaneAutoScript
 from module.campaign.campaign_base import CampaignBase
 from module.campaign.campaign_event import CampaignEvent
+from module.event.campaign_abcd import CampaignABCD
+from module.event.campaign_sp import CampaignSP
 from module.campaign.run import CampaignRun
 from module.config.config import AzurLaneConfig, TaskEnd
 from module.config.config_generated import GeneratedConfig
@@ -94,8 +99,9 @@ def test_daily_and_sp_inspect_the_selected_directory_after_recognition(
         monkeypatch.setattr(builtins, '__import__', import_module)
         monkeypatch.setattr(os.path, 'isfile', check_file)
 
+    task_cls = {'event_a': CampaignABCD, 'event_sp': CampaignSP}[command]
     with pytest.raises(TaskEnd):
-        getattr(app, command)()
+        task_cls(config=app.config, device=app.device).run()
 
     campaign, = app.loaded
     name = daily_stage if command == 'event_a' else 'sp'
@@ -121,7 +127,7 @@ def test_event_resolves_localized_rerun_titles_before_converting_d3(app_factory,
     app.config.override(SERVER=server, Campaign_Event=folder, Campaign_Name='D3')
 
     with pytest.raises(TaskEnd):
-        app.event()
+        CampaignRun(app.config, app.device).run(name=app.config.Campaign_Name, folder=app.config.Campaign_Event)
 
     campaign, = app.loaded
     assert type(campaign).__module__ == f'campaign.{SELECTED}.ht6'
@@ -140,7 +146,7 @@ def test_december_event_loads_the_added_choice_in_each_language(app_factory, ser
     app.config.override(SERVER=server, Campaign_Event=CAPSULE_DECEMBER, Campaign_Name='D3')
 
     with pytest.raises(TaskEnd):
-        app.event()
+        CampaignRun(app.config, app.device).run(name=app.config.Campaign_Name, folder=app.config.Campaign_Event)
 
     campaign, = app.loaded
     assert type(campaign).__module__ == f'campaign.{NEW_SELECTED}.d3'
@@ -161,11 +167,15 @@ def test_sp_checks_the_selected_map_and_skips_when_its_file_is_missing(app_facto
     app = app_factory()
     app.config.override(Campaign_Event=CAPSULE, Campaign_Name='SP')
     path = f'./campaign/{SELECTED}/sp.py'
+    yaml_path = f'./campaign/{SELECTED}/sp.yaml'
     isfile = os.path.isfile
-    monkeypatch.setattr(os.path, 'isfile', lambda file: isfile(file) and str(file) != path)
+    # hide both the legacy .py and the yaml-converted map: this fork stores map
+    # data as .yaml (Phase 4A), so "no SP stage" means neither form exists
+    monkeypatch.setattr(os.path, 'isfile',
+                        lambda file: isfile(file) and str(file) not in (path, yaml_path))
 
     with pytest.raises(TaskEnd):
-        app.event_sp()
+        CampaignSP(config=app.config, device=app.device).run()
 
     assert app.trace == ['ocr', path]
     assert app.config.Campaign_Event == SELECTED
@@ -184,8 +194,13 @@ def test_unavailable_title_keeps_the_task_enabled_and_never_loads_a_map(
     app.config.override(Campaign_Event=folder, Campaign_Name='SP', EventDaily_StageFilter='D3')
     monkeypatch.setattr(CampaignRun, 'load_campaign', lambda *args, **kwargs: pytest.fail('Loaded an unknown event'))
 
+    task_cls = {'event': CampaignRun, 'event_a': CampaignABCD, 'event_sp': CampaignSP}[command]
+    if command == 'event':
+        invoke = lambda: CampaignRun(app.config, app.device).run(name=app.config.Campaign_Name, folder=app.config.Campaign_Event)
+    else:
+        invoke = lambda: task_cls(config=app.config, device=app.device).run()
     with pytest.raises(RequestHumanTakeover):
-        getattr(app, command)()
+        invoke()
 
     assert app.config.Scheduler_Enable
     assert app.config.Campaign_Event == folder
