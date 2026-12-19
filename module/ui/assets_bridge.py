@@ -30,6 +30,7 @@ from module.handler.assets import (
     LOGIN_RETURN_SIGN,
     MAINTENANCE_ANNOUNCE,
     MONTHLY_PASS_NOTICE,
+    OPENGL_WARNING_POPUP,
 )
 from module.map.assets import (
     FLEET_PREPARATION,
@@ -82,6 +83,7 @@ __all__ = [
     "MAP_PREPARATION_HARD",
     "MEOWFFICER_BUY",
     "MONTHLY_PASS_NOTICE",
+    "OPENGL_WARNING_POPUP",
     "RAID_FLEET_PREPARATION",
     "RESET_FLEET_PREPARATION",
     "RESET_TICKET_POPUP",
