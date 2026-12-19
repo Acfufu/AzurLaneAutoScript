@@ -189,7 +189,6 @@ class RewardDorm(UI):
         )
         self.device.multi_click(button, count)
 
-
     def dorm_collect(self):
         """
         Collect all the coins and loves in the dorm using the one-click collect button.
@@ -207,7 +206,7 @@ class RewardDorm(UI):
 
         for _ in self.loop():
             # Handle all popups
-            if self.ui_additional(get_ship=False):
+            if self.ui_additional():
                 continue
 
             # Collect coins and loves through the quick collect button
@@ -352,7 +351,7 @@ class RewardDorm(UI):
             if self.appear(DORM_FEED_CHECK, offset=(20, 20)):
                 break
 
-            if self.ui_additional(get_ship=False):
+            if self.ui_additional():
                 self.interval_clear(DORM_CHECK)
                 continue
             if self.appear(DORM_CHECK, offset=(20, 20), interval=5):
@@ -389,7 +388,7 @@ class RewardDorm(UI):
             if self.handle_popup_cancel("DORM_FEED"):
                 self.interval_clear(DORM_CHECK)
                 continue
-            if self.ui_additional(get_ship=False):
+            if self.ui_additional():
                 self.interval_clear(DORM_CHECK)
                 continue
 
@@ -518,7 +517,7 @@ class RewardDorm(UI):
             if self.appear_then_click(DORM_FURNITURE_CONFIRM, offset=(30, 30), interval=3):
                 timeout.reset()
                 continue
-            if self.ui_additional(get_ship=False):
+            if self.ui_additional():
                 timeout.reset()
                 continue
 

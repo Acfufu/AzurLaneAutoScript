@@ -1,3 +1,5 @@
+import re
+from typing import List
 import module.config.server as server
 from module.logger import logger
 from module.ocr.ocr import DigitYuv, Ocr
@@ -6,29 +8,46 @@ from module.statistics.item import Item, ItemGrid
 
 class PriceOcr(DigitYuv):
     def after_process(self, result):
-        result = result.replace("I", "1").replace("D", "0").replace("S", "5")
-        result = result.replace("B", "8")
+        result = result.replace('I', '1').replace('D', '0').replace('S', '5')
+        result = result.replace('B', '8')
 
         prev = result
-        if result.startswith("0"):
-            result = "1" + result
-            logger.warning(f"OS shop amount {prev} is revised to {result}")
+        if result.startswith('0'):
+            result = '1' + result
+            logger.warning(f'OS shop amount {prev} is revised to {result}')
 
         result = super().after_process(result)
         return result
 
 
 class CounterOcr(Ocr):
-    def __init__(
-        self, buttons, lang="azur_lane", letter=(255, 255, 255), threshold=128, alphabet="0123456789/IDSB", name=None
-    ):
+    def __init__(self, buttons, lang='azur_lane', letter=(255, 255, 255), threshold=128, alphabet='0123456789/IDSB',
+                 name=None):
         super().__init__(buttons, lang=lang, letter=letter, threshold=threshold, alphabet=alphabet, name=name)
 
     def after_process(self, result):
         result = super().after_process(result)
-        result = result.replace("I", "1").replace("D", "0").replace("S", "5")
-        result = result.replace("B", "8")
+        result = result.replace('I', '1').replace('D', '0').replace('S', '5')
+        result = result.replace('B', '8')
         return result
+
+    @staticmethod
+    def format_result(result):
+        """
+        Format one OCR result of a counter into [current, total].
+
+        Args:
+            result (str): OCR result such as `14/15`.
+
+        Returns:
+            list[int]: [current, total], or [0, 0] if the result is invalid.
+        """
+        match = re.search(r'(\d+)/(\d+)', result)
+        if not match:
+            logger.warning(f'Unexpected ocr result: {result}')
+            return [0, 0]
+
+        return [int(digit) for digit in match.groups()]
 
     def ocr(self, image, direct_ocr=False):
         """
@@ -43,39 +62,15 @@ class CounterOcr(Ocr):
         """
         result_list = super().ocr(image, direct_ocr=direct_ocr)
         if isinstance(result_list, list):
-            parsed = []
-            for i in result_list:
-                if not i or "/" not in i:
-                    logger.warning(f"Invalid OCR result format: {i}")
-                    parsed.append([0, 0])
-                    continue
-
-                parts = i.split("/")
-                if len(parts) != 2:
-                    logger.warning(f"Invalid counter format: {i}")
-                    parsed.append([0, 0])
-                    continue
-                parsed.append([int(j) for j in parts])
-
-            return parsed
-        else:
-            if not result_list or "/" not in result_list:
-                logger.warning(f"Invalid OCR result: {result_list}")
-                return [0, 0]
-
-            parts = result_list.split("/")
-            if len(parts) != 2:
-                logger.warning(f"Invalid counter format: {result_list}")
-                return [0, 0]
-
-            return [int(i) for i in parts]
+            return [self.format_result(result) for result in result_list]
+        return self.format_result(result_list)
 
 
-COUNTER_OCR = CounterOcr([], threshold=96, name="Counter_ocr")
-if server.server in ["jp"]:
-    PRICE_OCR = PriceOcr([], letter=(245, 214, 58), threshold=32, name="Price_ocr")
+COUNTER_OCR = CounterOcr([], threshold=96, name='Counter_ocr')
+if server.server in ['jp']:
+    PRICE_OCR = PriceOcr([], letter=(245, 214, 58), threshold=32, name='Price_ocr')
 else:
-    PRICE_OCR = PriceOcr([], letter=(255, 223, 57), threshold=32, name="Price_ocr")
+    PRICE_OCR = PriceOcr([], letter=(255, 223, 57), threshold=32, name='Price_ocr')
 
 # Prices of the items sold in the port shops of Operation Siren, key: item name, value: price.
 # Used to restore the items covered by a button at the bottom right corner of the shop,
@@ -155,21 +150,25 @@ class OSShopItem(Item):
         self._scroll_pos = value
 
     def is_known_item(self) -> bool:
-        if self.name == "DefaultItem" or "Empty" in self.name or self.name.isdigit():
+        if self.name == 'DefaultItem':
+            return False
+        elif 'Empty' in self.name:
+            return False
+        elif self.name.isdigit():
             return False
         else:
             return True
 
     def __str__(self):
-        if self.name != "DefaultItem" and self.cost == "DefaultCost":
-            name = f"{self.name}_x{self.amount}"
-        elif self.name == "DefaultItem" and self.cost != "DefaultCost":
-            name = f"{self.cost}_x{self.price}"
+        if self.name != 'DefaultItem' and self.cost == 'DefaultCost':
+            name = f'{self.name}_x{self.amount}'
+        elif self.name == 'DefaultItem' and self.cost != 'DefaultCost':
+            name = f'{self.cost}_x{self.price}'
         else:
-            name = f"{self.name}_{self.amount}x{self.count}_{self.cost}_{self.price}"
+            name = f'{self.name}_{self.amount}x{self.count}_{self.cost}_{self.price}'
 
         if self.tag is not None:
-            name = f"{name}_{self.tag}"
+            name = f'{name}_{self.tag}'
 
         return name
 
@@ -216,23 +215,15 @@ class PortShopItem(OSShopItem):
 class OSShopItemGrid(ItemGrid):
     item_class = OSShopItem
 
-    def __init__(
-        self,
-        grids,
-        templates,
-        template_area=(25, 16, 89, 70),
-        amount_area=(60, 71, 91, 92),
-        cost_area=(6, 123, 84, 166),
-        price_area=(52, 132, 132, 156),
-        tag_area=(81, 4, 91, 8),
-        counter_area=(85, 170, 134, 186),
-    ):
+    def __init__(self, grids, templates, template_area=(25, 16, 89, 70), amount_area=(60, 71, 91, 92),
+                 cost_area=(6, 123, 84, 166), price_area=(52, 132, 132, 156), tag_area=(81, 4, 91, 8),
+                 counter_area=(85, 170, 134, 186)):
         super().__init__(grids, templates, template_area, amount_area, cost_area, price_area, tag_area)
         self.counter_ocr = COUNTER_OCR
         self.price_ocr = PRICE_OCR
         self.counter_area = counter_area
 
-    def predict(self, image, counter=False, shop_index=None, scroll_pos=None) -> list[OSShopItem]:
+    def predict(self, image, counter=False, shop_index=None, scroll_pos=None) -> List[OSShopItem]:
         """
         Args:
             image (np.ndarray):

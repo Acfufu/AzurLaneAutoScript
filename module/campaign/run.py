@@ -167,18 +167,9 @@ class CampaignRun(CampaignEvent):
         return False
 
 
-    def handle_stage_name(self, name, folder, mode='normal'):
-        """
-        Handle wrong stage names.
-
-        Phase 456 D1: per-event normalization moved to campaign/<folder>/meta.json
-        (see module/campaign/stage_meta.py). Rule order mirrors the legacy
-        if-chain; equivalence is gated by dev_tools/verify_stage_meta.py.
-        """
-        name = to_map_file_name(name)
-        # For GemsFarming, auto choose events or main chapters
+    def _get_run_folder(self, name, folder):
         if self.config.task.command == 'GemsFarming':
-            if self.stage_is_main(name):
+            if self.stage_is_main(to_map_file_name(name)):
                 logger.info(f'Stage name {name} is from campaign_main')
                 folder = 'campaign_main'
             else:
@@ -188,7 +179,18 @@ class CampaignRun(CampaignEvent):
                 else:
                     logger.warning('Cannot get the latest event, fallback to campaign_main')
                     folder = 'campaign_main'
+        capsule = self.get_capsule_event(folder)
+        return capsule.event_folder if capsule else folder
 
+    def handle_stage_name(self, name, folder, mode='normal'):
+        """
+        Handle wrong stage names.
+
+        Phase 456 D1: per-event normalization moved to campaign/<folder>/meta.json
+        (see module/campaign/stage_meta.py). Rule order mirrors the legacy
+        if-chain; equivalence is gated by dev_tools/verify_stage_meta.py.
+        """
+        name = to_map_file_name(name)
         meta = load_stage_meta(folder)
         rules = list(meta.get('rules', []))
         if not any(rule['type'] == 'chapter_convert' for rule in rules):
@@ -287,6 +289,11 @@ class CampaignRun(CampaignEvent):
             mode (str): `normal` or `hard`
             total (int):
         """
+        folder = self._get_run_folder(name, folder)
+        return self.run_stage(name, folder, mode=mode, total=total)
+
+    def run_stage(self, name, folder, mode='normal', total=0):
+        """Run a stage in a known campaign folder."""
         name, folder = self.handle_stage_name(name, folder, mode=mode)
         self.config.override(Campaign_Name=name, Campaign_Event=folder)
         self.load_campaign(name, folder=folder)

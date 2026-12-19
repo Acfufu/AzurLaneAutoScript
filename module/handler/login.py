@@ -60,7 +60,8 @@ def _urgent_commission(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) 
 
 
 def _login_main_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
-    return ctx.owner.ui_page_main_popups(get_ship=(args or {}).get("get_ship", True))
+    # upstream 2026-12: GET_SHIP toggle removed — always handled
+    return ctx.owner.ui_page_main_popups()
 
 
 # HMS GameServiceKit notice dialog (forensics 2026-12-11, docs/forensics-2026-12-11-hms-notice.md):
@@ -98,7 +99,7 @@ def _hms_notice_back(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) ->
     return True
 
 
-def make_app_login(get_ship: bool = True) -> dict[str, Any]:
+def make_app_login(get_ship: bool = True) -> dict[str, Any]:  # get_ship kept for test compat, unused
     """APP_LOGIN: transcribed from the original `_handle_app_login` loop (L31-94)."""
     return {
         "name": "app_login",
@@ -165,7 +166,7 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:
                     {"name": "urgent_commission", "action": {"call_if": _urgent_commission}},
                     # L88-89: page_main popups -> handled means login done, exit True
                     {"name": "main_popups",
-                     "action": {"call_if": _login_main_popups, "args": {"get_ship": get_ship}},
+                     "action": {"call_if": _login_main_popups},
                      "then": {"exit": True}},
                     # L91-92: last-resort GOTO_MAIN
                     {"name": "goto_main",

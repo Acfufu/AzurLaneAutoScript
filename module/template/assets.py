@@ -290,3 +290,7 @@ TEMPLATE_STAGE_PERCENT = Template(file='./assets/cn/template/TEMPLATE_STAGE_PERC
 TEMPLATE_STAGE_SOS = Template(file='./assets/cn/template/TEMPLATE_STAGE_SOS.png')
 TEMPLATE_SUBMARINE = Template(file='./assets/cn/template/TEMPLATE_SUBMARINE.png')
 TEMPLATE_SIREN_TempestaGhostBoss02 = Template(file='./assets/cn/template/TEMPLATE_SIREN_TempestaGhostBoss02.gif')
+TEMPLATE_SIREN_DunkerqueAlter = Template(file='./assets/cn/template/TEMPLATE_SIREN_DunkerqueAlter.gif')
+TEMPLATE_SIREN_FochAlter = Template(file='./assets/cn/template/TEMPLATE_SIREN_FochAlter.gif')
+TEMPLATE_SIREN_FortuneAlter = Template(file='./assets/cn/template/TEMPLATE_SIREN_FortuneAlter.gif')
+TEMPLATE_SIREN_KersaintAlter = Template(file='./assets/cn/template/TEMPLATE_SIREN_KersaintAlter.gif')

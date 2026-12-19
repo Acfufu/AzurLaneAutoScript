@@ -38,6 +38,11 @@ def _combat_loading(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> 
     return hasattr(ctx.owner, "is_combat_loading") and ctx.owner.is_combat_loading()
 
 
+def _combat_executing(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
+    # upstream 2026-12-16: W16 enters combat without the enemy-searching animation
+    return hasattr(ctx.owner, "is_combat_executing") and ctx.owner.is_combat_executing()
+
+
 def _enemy_searching_appear(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
     return ctx.owner.enemy_searching_appear()
 
@@ -107,6 +112,9 @@ def _enemy_searching_flow(drop: Any = None) -> dict[str, Any]:
                      "action": {"reset_timeout": True}, "stop": False},
                     {"name": "in_stage", "action": {"call_if": _in_stage_helper}},
                     {"name": "combat_loading", "check": {"custom": _combat_loading},
+                     "action": {"goto": "__exit__", "value": True}},
+                    # upstream 2026-12-16: immediately enter submarine combat in W16
+                    {"name": "combat_executing", "check": {"custom": _combat_executing},
                      "action": {"goto": "__exit__", "value": True}},
                     {"name": "color_init", "check": {"not": {"custom": _enemy_searching_appear}},
                      "action": {"call": _color_initial}, "stop": False},

@@ -3,15 +3,12 @@ import re
 from module.base.filter import Filter
 from module.campaign.run import CampaignRun
 
-STAGE_FILTER = Filter(regex=re.compile("^(.*?)$"), attr=("stage",))
+STAGE_FILTER = Filter(regex=re.compile('^(.*?)$'), attr=('stage',))
 
 
 class EventStage:
-    def __init__(self, filename):
-        self.filename = filename
-        self.stage = "unknown"
-        if filename[-3:] == ".py":
-            self.stage = filename[:-3]
+    def __init__(self, stage):
+        self.stage = stage
 
     def __str__(self):
         return self.stage
@@ -21,17 +18,25 @@ class EventStage:
 
 
 class EventBase(CampaignRun):
+    @property
+    def event_folder(self):
+        return self.config.Campaign_Event
+
     def load_campaign(self, *args, **kwargs):
         super().load_campaign(*args, **kwargs)
-        self.campaign.config.temporary(MAP_IS_ONE_TIME_STAGE=False)
+        self.campaign.config.temporary(
+            MAP_IS_ONE_TIME_STAGE=False
+        )
 
     def convert_stages(self, stages):
         """
         Convert whatever input to the correct stage name
         """
 
+        folder = self.event_folder
+
         def convert(n):
-            return self.handle_stage_name(n, folder=self.config.Campaign_Event)[0]
+            return self.handle_stage_name(n, folder=folder)[0]
 
         if isinstance(stages, str):
             return convert(stages)

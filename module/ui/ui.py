@@ -62,7 +62,7 @@ from module.ui_white.assets import *  # noqa: F403  (data-bundle star import)
 
 # ---------------------------------------------------------------------------
 # Popup rule group (design §3.4-B / D9): the full ui_additional rule list as
-# flow data. `popups_main(get_ship)` is injected into any flow via groups, or
+# flow data. `popups_main()` is injected into any flow via groups, or
 # evaluated single-shot by ui_additional() below (original semantics).
 # ---------------------------------------------------------------------------
 
@@ -72,7 +72,8 @@ def _ui_page_os_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) 
 
 
 def _ui_page_main_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
-    return ctx.owner.ui_page_main_popups(get_ship=(args or {}).get("get_ship", True))
+    # upstream 2026-12: GET_SHIP toggle removed — always handled
+    return ctx.owner.ui_page_main_popups()
 
 
 def _story_skip(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
@@ -97,7 +98,7 @@ def _idle_page(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
     return ctx.owner.handle_idle_page()
 
 
-def popups_main(get_ship: bool = True) -> list[dict[str, Any]]:
+def popups_main() -> list[dict[str, Any]]:
     """The popup rule group (priority order = original ui_additional)."""
     return [
         # Game client lost the server connection ("信息 / 服务器连接失败
@@ -116,7 +117,7 @@ def popups_main(get_ship: bool = True) -> list[dict[str, Any]]:
         {"name": "popup_confirm", "action": {"call_if": _popup_confirm, "args": {"name": "UI_ADDITIONAL"}}},
         {"name": "urgent_commission", "action": {"call_if": _urgent_commission}},
         # L496-497
-        {"name": "main_popups", "action": {"call_if": _ui_page_main_popups, "args": {"get_ship": get_ship}}},
+        {"name": "main_popups", "action": {"call_if": _ui_page_main_popups}},
         # L500-501
         {"name": "story", "action": {"call_if": _story_skip}},
         # L506-509: game tips -> GOTO_MAIN
@@ -446,20 +447,20 @@ class UI(InfoHandler):
         logger.critical("Please switch to a supported page before starting Alas")
         raise GamePageUnknownError
 
-    def ui_goto(self, destination, get_ship=True, offset=(30, 30), skip_first_screenshot=True):
+    def ui_goto(self, destination, offset=(30, 30), skip_first_screenshot=True):
         """
         Args:
             destination (Page):
-            get_ship:
             offset:
             skip_first_screenshot:
         """
         # Create connection
-        Page.init_connection(destination)
+        if not Page.init_connection(destination):
+            logger.critical(f'No page links to {destination}, check the links in module/ui/page.py')
+            raise ScriptError(f'No page links to {destination}')
         self.interval_clear(list(Page.iter_check_buttons()))
 
         logger.hr(f"UI goto {destination}")
-        island_page_detected = False
         while 1:
             GOTO_MAIN.clear_offset()
             if skip_first_screenshot:
@@ -480,7 +481,6 @@ class UI(InfoHandler):
                     continue
                 if self.appear(page.check_button, offset=offset, interval=5):
                     self.ui_current = page
-                    island_page_detected = page.is_island() or page.parent.is_island()
                     logger.info(f"Page switch: {page} -> {page.parent}")
                     button = page.links[page.parent]
                     self.device.click(button)
@@ -491,7 +491,7 @@ class UI(InfoHandler):
                 continue
 
             # Additional
-            if self.ui_additional(get_ship=get_ship and not island_page_detected):
+            if self.ui_additional():
                 continue
 
         # Reset connection
@@ -586,7 +586,7 @@ class UI(InfoHandler):
 
     _opsi_reset_fleet_preparation_click = 0
 
-    def ui_page_main_popups(self, get_ship=True):
+    def ui_page_main_popups(self):
         """
         Handle popups appear at page_main, page_reward
         """
@@ -603,9 +603,8 @@ class UI(InfoHandler):
             return True
         if self.appear_then_click(GET_ITEMS_2, offset=True, interval=3):
             return True
-        if get_ship:
-            if self.appear_then_click(GET_SHIP, offset=(20, 20), interval=5):
-                return True
+        if self.appear_then_click(GET_SHIP, offset=(20, 20), interval=5):
+            return True
         if self.appear_then_click(LOGIN_RETURN_SIGN, offset=(30, 30), interval=3):
             return True
         if self.appear(EVENT_LIST_CHECK, offset=(30, 30), interval=5):
@@ -633,6 +632,10 @@ class UI(InfoHandler):
         # Mail full popup
         if self.handle_popup_single_white():
             return True
+        # OpenGL render warning popup
+        if self.appear(OPENGL_WARNING_POPUP, offset=(20, 20), interval=3):
+            if self.handle_popup_cancel('OPENGL_WARING'):
+                return True
         # Routed from confirm click
         if self.appear(SHIPYARD_CHECK, offset=(30, 30), interval=5):
             logger.info(f"UI additional: {SHIPYARD_CHECK} -> {GOTO_MAIN}")
@@ -683,18 +686,15 @@ class UI(InfoHandler):
 
         return False
 
-    def ui_additional(self, get_ship=True):
+    def ui_additional(self):
         """
         Handle all annoying popups during UI switching.
-
-        Args:
-            get_ship:
         """
         # Single-shot evaluation of the popup rule group (design D9): same
         # first-match-wins semantics as the original if-chain, now data.
         # Upstream 2026-10 added the rerun-select rule; it lives in the
         # popups_main group below (same priority slot as the original chain).
-        return bool(run_group(popups_main(get_ship), owner=self))
+        return bool(run_group(popups_main(), owner=self))
 
     def handle_idle_page(self):
         """
@@ -728,26 +728,12 @@ class UI(InfoHandler):
         Args:
             button (Button):
         """
-        if button == MEOWFFICER_GOTO_DORMMENU:
-            self.interval_reset(GET_SHIP)
-        if button == DORMMENU_GOTO_DORM:
-            self.interval_reset(GET_SHIP)
-        if button == DORMMENU_GOTO_MEOWFFICER:
-            self.interval_reset(GET_SHIP)
-        for switch_button in page_main.links.values():
-            if button == switch_button:
-                self.interval_reset(GET_SHIP)
-        if button in [MAIN_GOTO_REWARD, MAIN_GOTO_REWARD_WHITE]:
-            self.interval_reset(GET_SHIP)
         if button == REWARD_GOTO_TACTICAL:
             self.interval_reset(REWARD_GOTO_TACTICAL_WHITE)
         if button == REWARD_GOTO_TACTICAL_WHITE:
             self.interval_reset(REWARD_GOTO_TACTICAL)
         if button in [MAIN_GOTO_CAMPAIGN, MAIN_GOTO_CAMPAIGN_WHITE]:
-            self.interval_reset(GET_SHIP)
             # Shinano event has the same title as raid
             self.interval_reset(RAID_CHECK)
         if button == SHOP_GOTO_SUPPLY_PACK:
             self.interval_reset(EXCHANGE_CHECK)
-        if button in [RPG_GOTO_STAGE, RPG_GOTO_STORY, RPG_LEAVE_CITY]:
-            self.interval_timer[GET_SHIP.name] = Timer(5).reset()
