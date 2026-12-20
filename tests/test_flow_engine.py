@@ -27,6 +27,14 @@ class FakeTimer:
         return self
 
 
+class AlwaysTimer:
+    def reached(self):
+        return True
+
+    def reset(self):
+        return self
+
+
 class FakeDevice:
     def __init__(self):
         self.calls: list[tuple] = []
@@ -52,6 +60,33 @@ class FakeDevice:
     def get_orientation(self):
         self.calls.append(("get_orientation",))
 
+    # --- stubs overridable per-test (declared so monkey-patching them in
+    # tests stays pyright-clean: assigning to a *declared* attribute is fine) ---
+    package = "com.bilibili.blhx.huawei"
+
+    def dump_hierarchy(self):
+        self.calls.append(("dump_hierarchy",))
+        return "hierarchy"
+
+    def xpath_to_button(self, xpath):
+        return SimpleNamespace(exist=False, name=str(xpath))
+
+    def adb_shell(self, cmd, **k):
+        self.calls.append(("adb_shell", tuple(cmd)))
+        return "Physical size: 720x1280"
+
+    def stuck_record_clear(self):
+        self.calls.append(("stuck_record_clear",))
+
+    def app_current(self):
+        return self.package
+
+    def app_stop(self):
+        self.calls.append(("app_stop",))
+
+    def app_start(self):
+        self.calls.append(("app_start",))
+
 
 class ScriptedOwner:
     """Scripts per-tick appearance: plan[i] = {"present": {names...}}."""
@@ -62,6 +97,8 @@ class ScriptedOwner:
         self.config = SimpleNamespace(SERVER="cn")
         self._flow_orientation_timer = FakeTimer()
         self._flow_hms_notice_timer = FakeTimer()
+        self._flow_hms_takeover_timer = FakeTimer()
+        self._flow_hms_takeover_count = 0
 
     def _state(self) -> dict:
         # skip_first flows evaluate before the first screenshot (tick 0): treat as tick 1
@@ -456,7 +493,16 @@ def test_app_login_hms_notice_rule_dispatches_back_key():
     from module.handler.login import make_app_login
 
     flow = make_app_login(get_ship=False)
-    device = FakeDevice()
+
+    class NoticeDevice(FakeDevice):
+        def dump_hierarchy(self):
+            self.calls.append(("dump_hierarchy",))
+            return "hierarchy"
+
+        def xpath_to_button(self, xpath):
+            return SimpleNamespace(exist=True, name="hms_notice")
+
+    device = NoticeDevice()
 
     class AlwaysTimer:
         def reached(self):
@@ -473,13 +519,8 @@ def test_app_login_hms_notice_rule_dispatches_back_key():
 
     owner = Owner(device, [{"present": ()}] * 40)
     flow["states"]["login"]["on_timeout"] = {"seconds": 0.05, "count": 2, "mode": "raise"}
-    # device-level stubs the rule needs (FakeDevice has no hierarchy/adb API);
     # the stubbed dialog never disappears, so the flow ends in timeout and the
     # assertions cover what happened along the way
-    device.dump_hierarchy = lambda: device.calls.append(("dump_hierarchy",)) or "hierarchy"
-    device.xpath_to_button = lambda xpath: SimpleNamespace(exist=True, name="hms_notice")
-    device.adb_shell = lambda cmd, **k: device.calls.append(("adb_shell", tuple(cmd)))
-    device.stuck_record_clear = lambda: device.calls.append(("stuck_record_clear",))
     with pytest.raises(FlowTimeoutError):
         FlowEngine(owner=owner, device=device).run(flow)
     backs = [c for c in device.calls if c[0] == "adb_shell" and "4" in c[1]]
@@ -515,12 +556,95 @@ def test_app_login_hms_rule_silent_when_absent():
         {"present": ("page_main",)} for _ in range(20)
     ]
     owner = Owner(device, plan)
-    device.dump_hierarchy = lambda: owner.dump_hierarchy()
-    device.xpath_to_button = lambda xpath: owner.xpath_to_button(xpath)
     result = FlowEngine(owner=owner, device=device).run(flow)
     assert result is True
     assert not [c for c in device.calls if c[0] == "adb_shell"], "BACK sent without HMS dialog"
     assert owner.dump_count == 0, "hierarchy dumped although FakeTimer never reached"
+
+
+def test_app_login_hms_takeover_idle_when_game_foreground():
+    """Game holds the foreground -> takeover rule never taps."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+    device = FakeDevice()
+
+    class Owner(ScriptedOwner):
+        def __init__(self, device, plan):
+            super().__init__(device, plan)
+            self._flow_hms_takeover_timer = AlwaysTimer()
+
+    plan = [{"present": ("LOGIN_CHECK",)}, {"present": ("page_main",)}] + [
+        {"present": ("page_main",)} for _ in range(20)
+    ]
+    owner = Owner(device, plan)
+    result = FlowEngine(owner=owner, device=device).run(flow)
+    assert result is True
+    assert not [c for c in device.calls if c[0] == "adb_shell" and c[1][:2] == ("input", "tap")], \
+        "tapped without hwid foreground"
+    assert not [c for c in device.calls if c[0] == "app_stop"], "restarted without hwid foreground"
+
+
+def test_app_login_hms_takeover_taps_close_and_dismisses():
+    """hwid promo dialog in foreground -> hide-today + X taps dismiss it, no restart."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+
+    class DismissDevice(FakeDevice):
+        # hwid holds the foreground until the first tap lands
+        def __init__(self):
+            super().__init__()
+            self.hwid = True
+
+        def app_current(self):
+            return "com.huawei.hwid" if self.hwid else "com.bilibili.blhx.huawei"
+
+        def adb_shell(self, cmd, **k):
+            self.calls.append(("adb_shell", tuple(cmd)))
+            if tuple(cmd)[:2] == ("input", "tap"):
+                self.hwid = False
+            return "Physical size: 720x1280"
+
+    device = DismissDevice()
+
+    class Owner(ScriptedOwner):
+        def __init__(self, device, plan):
+            super().__init__(device, plan)
+            self._flow_hms_takeover_timer = AlwaysTimer()
+
+    plan = [{"present": ()}] * 30 + [{"present": ("page_main",)}] * 20
+    owner = Owner(device, plan)
+    result = FlowEngine(owner=owner, device=device).run(flow)
+    assert result is True
+    taps = [c for c in device.calls if c[0] == "adb_shell" and c[1][:2] == ("input", "tap")]
+    assert len(taps) == 2, f"expected hide-today + X taps, got {device.calls}"
+    assert not [c for c in device.calls if c[0] == "app_stop"], "restart although dialog dismissed"
+
+
+def test_app_login_hms_takeover_restarts_after_repeated_failures():
+    """Taps don't restore the game -> after max attempts the game is restarted."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+
+    class StuckDevice(FakeDevice):
+        # every check reads hwid: taps never dismiss the dialog
+        def app_current(self):
+            return "com.huawei.hwid"
+
+    device = StuckDevice()
+
+    class Owner(ScriptedOwner):
+        def __init__(self, device, plan):
+            super().__init__(device, plan)
+            self._flow_hms_takeover_timer = AlwaysTimer()
+
+    owner = Owner(device, [{"present": ()}] * 30)
+    flow["states"]["login"]["on_timeout"] = {"seconds": 0.05, "count": 2, "mode": "raise"}
+    with pytest.raises(FlowTimeoutError):
+        FlowEngine(owner=owner, device=device).run(flow)
+    assert [c for c in device.calls if c[0] == "app_stop"], "restart never dispatched"
 
 
 def test_popups_group_valid_and_structure():

@@ -1,4 +1,5 @@
 
+import re
 from typing import Any
 
 from module.base.timer import Timer
@@ -73,6 +74,80 @@ def _login_main_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) 
 # without writing the "hide today" shield.
 _HMS_NOTICE_XPATH = '//*[@package="com.huawei.hwid" and contains(@resource-id, "com.huawei.hms.game:id/notice_")]'
 _HMS_BACK_INTERVAL = 5
+_HMS_FOREGROUND_PACKAGE = "com.huawei.hwid"
+# 2026-12-20 forensics: HMS GameCenter promo dialog (HMSKitStandardC2NETransparentActivity1,
+# "碧蓝航线小工具上线" full-screen image over the launcher) — invisible to the accessibility
+# tree (u2 dumpWindowHierarchy only lists systemui + launcher), BACK is ignored, and only the
+# X button (top-right, portrait) closes it. While it holds the foreground app_current() reads
+# com.huawei.hwid, every screenshot matches nothing, stuck check raises GameNotRunningError,
+# and app_restart cannot help because the dialog re-covers each relaunch -> takeover loop.
+# Coordinates are portrait fractions of the physical screen (verified 720x1280: X=(624,245),
+# checkbox=(90,1010)); taps go through adb input so they are in raw portrait coords and
+# independent of the minitouch landscape stream.
+_HMS_CLOSE_FRACTIONS = (0.867, 0.191)
+_HMS_HIDE_TODAY_FRACTIONS = (0.125, 0.790)
+_HMS_TAKEOVER_INTERVAL = 5
+_HMS_TAKEOVER_MAX_ATTEMPTS = 2
+
+
+def _hms_screen_size(ctx: Any) -> tuple[int, int]:
+    """Physical screen size (wm size), e.g. 'Physical size: 720x1280' -> (720, 1280)."""
+    out = ctx.owner.device.adb_shell(["wm", "size"])
+    m = re.search(r"(\d+)x(\d+)", out)
+    if not m:
+        return (720, 1280)
+    return (int(m.group(1)), int(m.group(2)))
+
+
+def _hms_tap_fraction(ctx: Any, fraction: tuple[float, float]) -> None:
+    w, h = _hms_screen_size(ctx)
+    x, y = fraction
+    ctx.owner.device.adb_shell(["input", "tap", str(int(w * x)), str(int(h * y))])
+
+
+def _hms_foreground_takeover(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
+    """Handle com.huawei.hwid holding the foreground during login.
+
+    Two known carriers: the 2026-12-11 notice dialog (JosNoticeDialogActivity, handled by
+    _hms_notice_back through the hierarchy) and the 2026-12-20 GameCenter promo dialog
+    (invisible to the hierarchy, X-only). Both read as com.huawei.hwid via app_current().
+    Click "hide today" + X; if the foreground still hasn't returned after
+    _HMS_TAKEOVER_MAX_ATTEMPTS, raise GameNotRunningError so the outer app_restart() starts
+    the game again — with "hide today" ticked the promo should stay away for the day.
+    """
+    owner = ctx.owner
+    timer: Timer = owner._flow_hms_takeover_timer
+    if not timer.reached():
+        return False
+    timer.reset()
+    if owner.device.app_current() != _HMS_FOREGROUND_PACKAGE:
+        return False
+    owner._flow_hms_takeover_count += 1
+    logger.attr("HMS takeover", owner._flow_hms_takeover_count)
+    _hms_tap_fraction(ctx, _HMS_HIDE_TODAY_FRACTIONS)
+    _hms_tap_fraction(ctx, _HMS_CLOSE_FRACTIONS)
+    owner.device.stuck_record_clear()
+    owner.device.sleep(2)
+    if owner.device.app_current() != _HMS_FOREGROUND_PACKAGE:
+        logger.info("HMS foreground dialog dismissed, game foreground restored")
+        owner._flow_hms_takeover_count = 0
+        return True
+    if owner._flow_hms_takeover_count >= _HMS_TAKEOVER_MAX_ATTEMPTS:
+        logger.warning("HMS dialog still holding foreground after taps, restarting game")
+        owner._flow_hms_takeover_count = 0
+        owner.device.app_stop()
+        owner.device.app_start()
+        # app_start only launches the package; wait until it actually holds the
+        # foreground (or 30s) so the flow resumes against the game, not the dialog.
+        for _ in range(30):
+            owner.device.sleep(1)
+            if owner.device.app_current() == owner.device.package:
+                break
+        else:
+            logger.warning("Game did not return to foreground in 30s after restart")
+        owner.device.stuck_record_clear()
+        return True
+    return True
 
 
 def _hms_notice_back(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
@@ -114,6 +189,10 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:  # get_ship kept fo
                 "rules": [
                     # L33-36: orientation every 5s (never handles, falls through)
                     {"name": "orientation", "action": {"call_if": _orientation_check}},
+                    # HMS foreground takeover (2026-12-20 incident): promo dialog invisible to
+                    # the accessibility tree, so it must be caught by foreground package before
+                    # any template/hierarchy rule gets a chance.
+                    {"name": "hms_takeover", "action": {"call_if": _hms_foreground_takeover}},
                     # HMS notice dialog (2026-12-11 incident): BACK-key fallback for the
                     # DNS-level block. Sits before click_login because the dialog covers it.
                     {"name": "hms_notice", "action": {"call_if": _hms_notice_back}},
@@ -183,6 +262,8 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:  # get_ship kept fo
 class LoginHandler(UI):
     _flow_orientation_timer = Timer(5)
     _flow_hms_notice_timer = Timer(_HMS_BACK_INTERVAL)
+    _flow_hms_takeover_timer = Timer(_HMS_TAKEOVER_INTERVAL)
+    _flow_hms_takeover_count = 0
 
     def _handle_app_login(self):
         """
@@ -281,3 +362,5 @@ def _flow_orientation_timer_reset(owner: LoginHandler) -> None:
     """Start the flow's orientation timer fresh per login attempt."""
     owner._flow_orientation_timer.reset()
     owner._flow_hms_notice_timer.reset()
+    owner._flow_hms_takeover_timer.reset()
+    owner._flow_hms_takeover_count = 0

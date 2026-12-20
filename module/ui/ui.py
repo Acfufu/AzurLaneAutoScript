@@ -3,7 +3,7 @@ from typing import Any
 from module.base.button import Button
 from module.base.decorator import run_once
 from module.base.timer import Timer
-from module.exception import GameNotRunningError, GamePageUnknownError, RequestHumanTakeover
+from module.exception import GameNotRunningError, GamePageUnknownError, RequestHumanTakeover, ScriptError
 from module.flow.runtime import run_group
 from module.handler.assets import NETWORK_DOWN_CHECK, NETWORK_DOWN_CONFIRM
 from module.handler.info_handler import InfoHandler
