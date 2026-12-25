@@ -133,6 +133,9 @@ class ScriptedOwner:
     def handle_urgent_commission(self):
         return False
 
+    def handle_buy_skin_give_gift_popup(self):
+        return False
+
     def ui_page_main_popups(self, get_ship=True):
         return False
 
@@ -1421,3 +1424,37 @@ def test_handle_app_login_converts_flow_timeout_to_game_stuck(monkeypatch):
 
     assert intervals[0] == (1.0,)
     assert intervals[-1] == (), f"screenshot interval not restored: {intervals}"
+
+
+def test_app_login_buy_skin_give_gift_popup_rule():
+    """Upstream d5b140fb7 BUY_SKIN_GIVE_GIFT popup rule wired into make_app_login:
+    ticks once via call_if, returns True -> flow continues and exits on page_main."""
+    from module.handler.login import make_app_login
+
+    flow = make_app_login(get_ship=False)
+    assert validate_flow(flow) == []
+    rule_names = [r.get("name") for r in flow["states"]["login"]["rules"]]
+    assert "buy_skin_give_gift_popup" in rule_names
+    assert rule_names.index("buy_skin_give_gift_popup") < rule_names.index("main_popups")
+
+    device = FakeDevice()
+    state = {"dismissed": False, "calls": 0}
+
+    class Owner(ScriptedOwner):
+        def handle_buy_skin_give_gift_popup(self):
+            state["calls"] += 1
+            if not state["dismissed"]:
+                state["dismissed"] = True
+                return True
+            return False
+
+        def ui_page_appear(self, page, offset=(30, 30)):
+            # page_main is occluded by the popup until the handler dismisses it
+            return state["dismissed"] and super().ui_page_appear(page, offset=offset)
+
+    plan = [{"present": ()}] * 3 + [{"present": ("page_main",)}] * 20
+    owner = Owner(device, plan)
+    result = FlowEngine(owner=owner, device=device).run(flow)
+    assert result is True
+    assert state["dismissed"]
+    assert state["calls"] >= 2

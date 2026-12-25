@@ -63,6 +63,10 @@ def _urgent_commission(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) 
     return ctx.owner.handle_urgent_commission()
 
 
+def _buy_skin_give_gift_popup(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
+    return ctx.owner.handle_buy_skin_give_gift_popup()
+
+
 def _login_main_popups(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
     # upstream 2026-12: GET_SHIP toggle removed — always handled
     return ctx.owner.ui_page_main_popups()
@@ -309,6 +313,8 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:  # get_ship kept fo
                     # call_if = original `if self.handle_popup_confirm(...): continue` semantics
                     {"name": "popup_confirm", "action": {"call_if": _popup_confirm, "args": {"name": "LOGIN"}}},
                     {"name": "urgent_commission", "action": {"call_if": _urgent_commission}},
+                    # 2026.12.24 New BUY_SKIN_GIVE_GIFT popup on login (upstream d5b140fb7)
+                    {"name": "buy_skin_give_gift_popup", "action": {"call_if": _buy_skin_give_gift_popup}},
                     # L88-89: page_main popups -> handled means login done, exit True
                     {"name": "main_popups",
                      "action": {"call_if": _login_main_popups},
@@ -353,6 +359,16 @@ class LoginHandler(UI):
         return bool(
             run_flow(make_app_login(), owner=self)
         )
+
+    def handle_buy_skin_give_gift_popup(self):
+        """Tick "Don't remind me again" or confirm if already checked."""
+        offset = (5, 5)
+        if not self.appear(BUY_SKIN_GIVE_GIFT_CONFIRM, offset=offset, similarity=0.9):
+            return False
+        if self.appear(BUY_SKIN_GIVE_GIFT_CHECKED, offset=offset):
+            self.device.click(BUY_SKIN_GIVE_GIFT_CONFIRM)
+            return True
+        return self.appear_then_click(BUY_SKIN_GIVE_GIFT_UNCHECKED, offset=offset)
 
     _user_agreement_timer = Timer(1, count=2)
 
