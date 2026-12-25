@@ -585,28 +585,32 @@ def test_app_login_hms_takeover_idle_when_game_foreground():
     assert not [c for c in device.calls if c[0] == "app_stop"], "restarted without hwid foreground"
 
 
-def test_app_login_hms_takeover_taps_close_and_dismisses():
-    """hwid promo dialog in foreground -> hide-today + X taps dismiss it, no restart."""
+class _HmsDismissDevice(FakeDevice):
+    """hwid holds the foreground until the first tap lands; configurable display size."""
+
+    def __init__(self, display_dump="", wm_size="Physical size: 720x1280", orientation=0):
+        super().__init__()
+        self.hwid = True
+        self.display_dump = display_dump
+        self.wm_size = wm_size
+        self.orientation = orientation
+
+    def app_current(self):
+        return "com.huawei.hwid" if self.hwid else "com.bilibili.blhx.huawei"
+
+    def adb_shell(self, cmd, **k):
+        self.calls.append(("adb_shell", tuple(cmd)))
+        if tuple(cmd) == ("dumpsys", "display"):
+            return self.display_dump
+        if tuple(cmd)[:2] == ("input", "tap"):
+            self.hwid = False
+        return self.wm_size
+
+
+def _run_hms_dismiss(device):
     from module.handler.login import make_app_login
 
     flow = make_app_login(get_ship=False)
-
-    class DismissDevice(FakeDevice):
-        # hwid holds the foreground until the first tap lands
-        def __init__(self):
-            super().__init__()
-            self.hwid = True
-
-        def app_current(self):
-            return "com.huawei.hwid" if self.hwid else "com.bilibili.blhx.huawei"
-
-        def adb_shell(self, cmd, **k):
-            self.calls.append(("adb_shell", tuple(cmd)))
-            if tuple(cmd)[:2] == ("input", "tap"):
-                self.hwid = False
-            return "Physical size: 720x1280"
-
-    device = DismissDevice()
 
     class Owner(ScriptedOwner):
         def __init__(self, device, plan):
@@ -616,10 +620,44 @@ def test_app_login_hms_takeover_taps_close_and_dismisses():
     plan = [{"present": ()}] * 30 + [{"present": ("page_main",)}] * 20
     owner = Owner(device, plan)
     result = FlowEngine(owner=owner, device=device).run(flow)
+    taps = [c[1] for c in device.calls if c[0] == "adb_shell" and c[1][:2] == ("input", "tap")]
+    return result, taps, device.calls
+
+
+def test_app_login_hms_takeover_taps_close_and_dismisses():
+    """Portrait hwid promo dialog -> hide-today + X taps in portrait coordinates."""
+    device = _HmsDismissDevice()
+    result, taps, calls = _run_hms_dismiss(device)
     assert result is True
-    taps = [c for c in device.calls if c[0] == "adb_shell" and c[1][:2] == ("input", "tap")]
-    assert len(taps) == 2, f"expected hide-today + X taps, got {device.calls}"
-    assert not [c for c in device.calls if c[0] == "app_stop"], "restart although dialog dismissed"
+    assert taps == [("input", "tap", "90", "1011"), ("input", "tap", "624", "244")]
+    assert not [c for c in calls if c[0] == "app_stop"], "restart although dialog dismissed"
+
+
+def test_app_login_hms_takeover_landscape_coordinates():
+    """2026-12-25: wm size stays 720x1280 in landscape; taps must use logical 1280x720.
+
+    Verified on device: checkbox centre (958, 564), X centre (1063, 135).
+    """
+    display_dump = (
+        "  mViewports=[DisplayViewport{type=INTERNAL, valid=true, displayId=0, "
+        "orientation=1, deviceWidth=1280, deviceHeight=720}]"
+    )
+    device = _HmsDismissDevice(display_dump=display_dump)
+    result, taps, calls = _run_hms_dismiss(device)
+    assert result is True
+    assert taps == [("input", "tap", "958", "563"), ("input", "tap", "1063", "135")]
+    # a short settle between checkbox and X so the checkbox registers first
+    tap_idx = [i for i, c in enumerate(calls) if c[0] == "adb_shell" and c[1][:2] == ("input", "tap")]
+    assert ("sleep", 0.5) in calls[tap_idx[0] + 1 : tap_idx[1]]
+    assert not [c for c in calls if c[0] == "app_stop"]
+
+
+def test_app_login_hms_takeover_landscape_from_orientation_fallback():
+    """Without DisplayViewport lines, wm size + device.orientation still yields landscape."""
+    device = _HmsDismissDevice(display_dump="", wm_size="Physical size: 720x1280", orientation=1)
+    result, taps, _ = _run_hms_dismiss(device)
+    assert result is True
+    assert taps == [("input", "tap", "958", "563"), ("input", "tap", "1063", "135")]
 
 
 def test_app_login_hms_takeover_restarts_after_repeated_failures():
@@ -1281,3 +1319,105 @@ def test_reset_confirm_starvation_regression():
         },
     })
     assert FlowEngine(owner=owner, device=device).run(flow) is True
+
+
+# ---------------------------------------------------------------------------
+# Regression 2026-12-25: resource download bar at login was killed by both the
+# 180s device stuck guard (GameStuckError -> Restart -> re-download, 3 strikes ->
+# worker exit(1)) and the 120s login flow timeout (FlowTimeoutError -> exit(1)).
+# ---------------------------------------------------------------------------
+
+
+def _download_image(bar_width=500, scattered=False):
+    import numpy as np
+
+    img = np.zeros((720, 1280, 3), dtype=np.uint8)
+    if bar_width:
+        img[700:703, 0:bar_width] = (94, 155, 255)
+    if scattered:
+        # blue-ish pixels away from the left edge / non-contiguous segments
+        img[700, 200:215] = (94, 155, 255)
+        img[701, 400:415] = (94, 155, 255)
+    return img
+
+
+class _DownloadClockDevice(ClockDevice):
+    def __init__(self, clock, image_fn, step=5.0, max_ticks=200):
+        super().__init__(clock, max_ticks=max_ticks)
+        self.image_fn = image_fn
+        self.step = step
+        self.image = None
+
+    def screenshot(self):
+        super().screenshot()
+        self.clock.now += self.step - 0.3
+        self.image = self.image_fn(self.tick)
+
+
+def test_app_login_download_bar_keeps_timeouts_alive(monkeypatch):
+    """A 300s download (> 120s flow timeout) must not time out or trip stuck guard;
+    once the bar disappears the normal timeout fires again."""
+    from module.handler.login import make_app_login
+
+    clock = FakeClock()
+    monkeypatch.setattr(_base_timer, "time", lambda: clock.now)
+    # bar visible for ticks 1..60 (300s simulated at 5s/tick), gone afterwards
+    device = _DownloadClockDevice(clock, lambda tick: _download_image(500 if tick <= 60 else 0), step=5.0)
+    owner = ScriptedOwner(device, [{"present": ()}])
+    flow = make_app_login(get_ship=False)
+    assert validate_flow(flow) == []
+    flow["states"]["login"]["on_timeout"] = {"seconds": 120, "count": 10, "mode": "raise"}
+
+    with pytest.raises(FlowTimeoutError):
+        FlowEngine(owner=owner, device=device).run(flow)
+
+    clears_during_download = sum(1 for c in device.calls if c[0] == "stuck_record_clear")
+    # ticks 1..60 each cleared the stuck timer; after tick 60 no more clears
+    assert device.tick > 60, "flow timed out while download bar was still on screen"
+    assert clears_during_download == 60, f"expected 60 stuck_record_clear calls, got {clears_during_download}"
+
+
+def test_app_login_scattered_blue_does_not_reset_timeout(monkeypatch):
+    """Non-contiguous blue pixels (< 80px leading run) must NOT keep resetting timeouts."""
+    from module.handler.login import make_app_login
+
+    clock = FakeClock()
+    monkeypatch.setattr(_base_timer, "time", lambda: clock.now)
+    device = _DownloadClockDevice(clock, lambda tick: _download_image(0, scattered=True), step=5.0)
+    owner = ScriptedOwner(device, [{"present": ()}])
+    flow = make_app_login(get_ship=False)
+    flow["states"]["login"]["on_timeout"] = {"seconds": 120, "count": 10, "mode": "raise"}
+
+    with pytest.raises(FlowTimeoutError):
+        FlowEngine(owner=owner, device=device).run(flow)
+
+    assert device.tick < 40, f"timeout starved by non-download frame (ticks={device.tick})"
+    assert not [c for c in device.calls if c[0] == "stuck_record_clear"]
+
+
+def test_handle_app_login_converts_flow_timeout_to_game_stuck(monkeypatch):
+    """LoginHandler.handle_app_login turns FlowTimeoutError into GameStuckError so
+    Scheduler._run restarts the game instead of hitting generic exit(1)."""
+    import module.flow.runtime as flow_runtime
+    from module.exception import GameStuckError
+    from module.handler.login import LoginHandler
+
+    def boom(flow, owner=None, **kw):
+        raise FlowTimeoutError("flow timeout at state login")
+
+    from typing import Any, cast
+
+    monkeypatch.setattr(flow_runtime, "run_flow", boom)
+    intervals = []
+    handler = cast(Any, LoginHandler.__new__(LoginHandler))
+    handler.device = SimpleNamespace(
+        screenshot_interval_set=lambda *a: intervals.append(a),
+        stuck_record_clear=lambda: None,
+        click_record_clear=lambda: None,
+    )
+
+    with pytest.raises(GameStuckError):
+        handler.handle_app_login()
+
+    assert intervals[0] == (1.0,)
+    assert intervals[-1] == (), f"screenshot interval not restored: {intervals}"

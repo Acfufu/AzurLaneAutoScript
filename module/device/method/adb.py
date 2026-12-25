@@ -16,6 +16,7 @@ from module.device.method.utils import (
     RETRY_TRIES,
     ImageTruncated,
     PackageNotInstalled,
+    app_current_from_dumpsys,
     handle_adb_error,
     handle_unknown_host_service,
     retry_sleep,
@@ -262,8 +263,6 @@ class Adb(Connection):
     @retry
     def app_current_adb(self):
         """
-        Copied from uiautomator2
-
         Returns:
             str: Package name.
 
@@ -273,29 +272,7 @@ class Adb(Connection):
         For developer:
             Function reset_uiautomator need this function, so can't use jsonrpc here.
         """
-        # Related issue: https://github.com/openatx/uiautomator2/issues/200
-        # $ adb shell dumpsys window windows
-        # Example output:
-        #   mCurrentFocus=Window{41b37570 u0 com.incall.apps.launcher/com.incall.apps.launcher.Launcher}
-        #   mFocusedApp=AppWindowToken{422df168 token=Token{422def98 ActivityRecord{422dee38 u0 com.example/.UI.play.PlayActivity t14}}}
-        # Regexp
-        #   r'mFocusedApp=.*ActivityRecord{\w+ \w+ (?P<package>.*)/(?P<activity>.*) .*'
-        #   r'mCurrentFocus=Window{\w+ \w+ (?P<package>.*)/(?P<activity>.*)\}')
-        _focusedRE = re.compile(r"mCurrentFocus=Window{.*\s+(?P<package>[^\s]+)/(?P<activity>[^\s]+)\}")
-        m = _focusedRE.search(self.adb_shell(["dumpsys", "window", "windows"]))
-        if m:
-            return m.group("package")
-
-        # try: adb shell dumpsys activity top
-        _activityRE = re.compile(r"ACTIVITY (?P<package>[^\s]+)/(?P<activity>[^/\s]+) \w+ pid=(?P<pid>\d+)")
-        output = self.adb_shell(["dumpsys", "activity", "top"])
-        ms = _activityRE.finditer(output)
-        ret = None
-        for m in ms:
-            ret = m.group("package")
-        if ret:  # get last result
-            return ret
-        raise OSError("Couldn't get focused app")
+        return app_current_from_dumpsys(self.adb_shell)
 
     @retry
     def _app_start_adb_monkey(self, package_name=None, allow_failure=False):

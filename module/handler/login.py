@@ -3,6 +3,9 @@ import re
 from typing import Any
 
 from module.base.timer import Timer
+from module.core.color import color_mask
+from module.exception import GameStuckError
+from module.flow.engine import FlowTimeoutError
 from module.flow.guards import server_eq
 from module.handler.assets import *  # noqa: F403  (data-bundle star import)
 from module.logger import logger
@@ -81,28 +84,80 @@ _HMS_FOREGROUND_PACKAGE = "com.huawei.hwid"
 # X button (top-right, portrait) closes it. While it holds the foreground app_current() reads
 # com.huawei.hwid, every screenshot matches nothing, stuck check raises GameNotRunningError,
 # and app_restart cannot help because the dialog re-covers each relaunch -> takeover loop.
-# Coordinates are portrait fractions of the physical screen (verified 720x1280: X=(624,245),
-# checkbox=(90,1010)); taps go through adb input so they are in raw portrait coords and
-# independent of the minitouch landscape stream.
-_HMS_CLOSE_FRACTIONS = (0.867, 0.191)
-_HMS_HIDE_TODAY_FRACTIONS = (0.125, 0.790)
+# Coordinates are fractions of the current logical input resolution (`input tap` follows
+# the display rotation, not `wm size` which stays 720x1280 in landscape). Verified on
+# 720x1280 portrait (checkbox=(90,1010), X=(624,245)) and 1280x720 landscape
+# (checkbox=(958,564), X=(1063,135), 2026-12-25).
+_HMS_CLOSE_PORTRAIT = (0.867, 0.191)
+_HMS_HIDE_TODAY_PORTRAIT = (0.125, 0.790)
+_HMS_CLOSE_LANDSCAPE = (0.831, 0.188)
+_HMS_HIDE_TODAY_LANDSCAPE = (0.749, 0.782)
 _HMS_TAKEOVER_INTERVAL = 5
 _HMS_TAKEOVER_MAX_ATTEMPTS = 2
 
+# Bottom-left version/resource download bar (RGB 94,155,255 on rows y=700..702 starting
+# at x=0). Verified against historical error screenshots and live captures: non-download
+# screens have a zero-length leading run of this colour from the left edge.
+_DOWNLOAD_BAR_ROWS = (699, 704)
+_DOWNLOAD_BAR_COLOR = (94, 155, 255)
+_DOWNLOAD_MIN_WIDTH = 80
+
 
 def _hms_screen_size(ctx: Any) -> tuple[int, int]:
-    """Physical screen size (wm size), e.g. 'Physical size: 720x1280' -> (720, 1280)."""
-    out = ctx.owner.device.adb_shell(["wm", "size"])
+    """Current logical input size for `input tap` (landscape 1280x720, portrait 720x1280)."""
+    out = ctx.owner.device.adb_shell(["dumpsys", "display"]) or ""
+    m = re.search(r"deviceWidth=(\d+),\s*deviceHeight=(\d+)", out)
+    if m:
+        return (int(m.group(1)), int(m.group(2)))
+    m = re.search(r"\bcur=(\d+)x(\d+)", out)
+    if m:
+        return (int(m.group(1)), int(m.group(2)))
+
+    out = ctx.owner.device.adb_shell(["wm", "size"]) or ""
     m = re.search(r"(\d+)x(\d+)", out)
-    if not m:
-        return (720, 1280)
-    return (int(m.group(1)), int(m.group(2)))
+    if m:
+        w, h = int(m.group(1)), int(m.group(2))
+        if w < h and getattr(ctx.owner.device, "orientation", 0) in (1, 3):
+            return (h, w)
+        return (w, h)
+    return (720, 1280)
 
 
-def _hms_tap_fraction(ctx: Any, fraction: tuple[float, float]) -> None:
-    w, h = _hms_screen_size(ctx)
+def _hms_tap_fraction(ctx: Any, fraction: tuple[float, float], size: tuple[int, int]) -> None:
+    w, h = size
     x, y = fraction
     ctx.owner.device.adb_shell(["input", "tap", str(int(w * x)), str(int(h * y))])
+
+
+def _download_progress(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
+    """True while the bottom-left resource download bar is on screen.
+
+    Downloading 0.5-1 GB at 1-4 MB/s legitimately takes >180s without a click, which
+    otherwise trips both the 180s device stuck guard (GameStuckError -> Restart ->
+    re-download loop, 2026-12-25 10:38-10:45) and the 120s flow timeout. Only checked
+    from a `check` rule so `reset_timeout` is gated on an actual match.
+    """
+    image = getattr(ctx.owner.device, "image", None)
+    if image is None or getattr(image, "ndim", 0) != 3:
+        return False
+    h, w = image.shape[:2]
+    if h < 704 or w < _DOWNLOAD_MIN_WIDTH:
+        return False
+
+    top, bottom = _DOWNLOAD_BAR_ROWS
+    strip = image[top:bottom, 0:min(w, 1280)]
+    mask = color_mask(strip, color=_DOWNLOAD_BAR_COLOR, threshold=30)
+    columns = (mask > 0).any(axis=0).tolist()
+    leading = 0
+    for active in columns:
+        if not active:
+            break
+        leading += 1
+    if leading < _DOWNLOAD_MIN_WIDTH:
+        return False
+
+    ctx.owner.device.stuck_record_clear()
+    return True
 
 
 def _hms_foreground_takeover(ctx: Any, args: dict[str, Any] | None = None, **kw: Any) -> bool:
@@ -124,8 +179,14 @@ def _hms_foreground_takeover(ctx: Any, args: dict[str, Any] | None = None, **kw:
         return False
     owner._flow_hms_takeover_count += 1
     logger.attr("HMS takeover", owner._flow_hms_takeover_count)
-    _hms_tap_fraction(ctx, _HMS_HIDE_TODAY_FRACTIONS)
-    _hms_tap_fraction(ctx, _HMS_CLOSE_FRACTIONS)
+    size = _hms_screen_size(ctx)
+    if size[0] > size[1]:
+        hide_today, close = _HMS_HIDE_TODAY_LANDSCAPE, _HMS_CLOSE_LANDSCAPE
+    else:
+        hide_today, close = _HMS_HIDE_TODAY_PORTRAIT, _HMS_CLOSE_PORTRAIT
+    _hms_tap_fraction(ctx, hide_today, size)
+    owner.device.sleep(0.5)
+    _hms_tap_fraction(ctx, close, size)
     owner.device.stuck_record_clear()
     owner.device.sleep(2)
     if owner.device.app_current() != _HMS_FOREGROUND_PACKAGE:
@@ -196,6 +257,11 @@ def make_app_login(get_ship: bool = True) -> dict[str, Any]:  # get_ship kept fo
                     # HMS notice dialog (2026-12-11 incident): BACK-key fallback for the
                     # DNS-level block. Sits before click_login because the dialog covers it.
                     {"name": "hms_notice", "action": {"call_if": _hms_notice_back}},
+                    # Resource download bar: keep flow timeout and stuck timers alive
+                    # while bytes are still downloading (no clicks to reset them).
+                    {"name": "download_progress",
+                     "check": {"custom": _download_progress},
+                     "action": {"reset_timeout": True}},
                     # L49-53: match template color, click, do not short-circuit
                     {"name": "click_login",
                      "check": {"template": LOGIN_CHECK, "offset": (30, 30), "interval": 5},
@@ -338,6 +404,11 @@ class LoginHandler(UI):
         self.device.screenshot_interval_set(1.0)
         try:
             self._handle_app_login()
+        except FlowTimeoutError as e:
+            # FlowTimeoutError is a RuntimeError: uncaught it lands in Scheduler's
+            # generic `except Exception` and exit(1)s the worker (2026-12-19 09:32).
+            # Convert to GameStuckError so the scheduler restarts the game instead.
+            raise GameStuckError(str(e)) from e
         finally:
             self.device.screenshot_interval_set()
 

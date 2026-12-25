@@ -182,6 +182,57 @@ def possible_reasons(*args):
         logger.critical(f"Possible reason #{index}: {reason}")
 
 
+_FOCUS_RE = re.compile(r"mCurrentFocus=Window\{[^}\r\n]*?\s(?P<package>[A-Za-z0-9_.]+)/(?P<activity>[^\s}]+)\}")
+_FOCUSED_APP_RE = re.compile(
+    r"mFocusedApp=[^\r\n]*?ActivityRecord\{[^}\r\n]*?\s(?P<package>[A-Za-z0-9_.]+)/(?P<activity>[^\s}]+)"
+)
+_RESUMED_RE = re.compile(
+    r"(?:topResumedActivity=|mResumedActivity:\s*|ResumedActivity:\s*)"
+    r"ActivityRecord\{[^}\r\n]*?\s(?P<package>[A-Za-z0-9_.]+)/(?P<activity>[^\s}]+)"
+)
+_ACTIVITY_TOP_RE = re.compile(r"ACTIVITY (?P<package>[^\s]+)/(?P<activity>[^/\s]+) \w+ pid=(?P<pid>\d+)")
+
+
+def parse_focused_package(output: str) -> str | None:
+    for pattern in (_FOCUS_RE, _FOCUSED_APP_RE):
+        m = pattern.search(output)
+        if m:
+            return m.group("package")
+    return None
+
+
+def parse_resumed_package(output: str) -> str | None:
+    m = _RESUMED_RE.search(output)
+    return m.group("package") if m else None
+
+
+def app_current_from_dumpsys(adb_shell: t.Callable[..., str]) -> str:
+    """
+    Resolve the foreground package via dumpsys over adb.
+
+    Android 16 dropped mCurrentFocus from `dumpsys window windows` (it lives in
+    `dumpsys window displays` now) and replaced mResumedActivity with
+    topResumedActivity, which made uiautomator2 fall through to
+    `dumpsys activity top` and report nexuslauncher while com.huawei.hwid was
+    actually in front (2026-12-25). Also avoids the atx-agent HTTP shell.
+    """
+    for cmd in (["dumpsys", "window", "displays"], ["dumpsys", "window", "windows"]):
+        package = parse_focused_package(adb_shell(cmd) or "")
+        if package:
+            return package
+
+    package = parse_resumed_package(adb_shell(["dumpsys", "activity", "activities"]) or "")
+    if package:
+        return package
+
+    ret = None
+    for m in _ACTIVITY_TOP_RE.finditer(adb_shell(["dumpsys", "activity", "top"]) or ""):
+        ret = m.group("package")
+    if ret:
+        return ret
+    raise OSError("Couldn't get focused app")
+
+
 class PackageNotInstalled(Exception):
     pass
 

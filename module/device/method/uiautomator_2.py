@@ -15,6 +15,7 @@ from module.device.method.utils import (
     RETRY_TRIES,
     ImageTruncated,
     PackageNotInstalled,
+    app_current_from_dumpsys,
     handle_adb_error,
     handle_unknown_host_service,
     possible_reasons,
@@ -278,8 +279,9 @@ class Uiautomator2(Connection):
         Returns:
             str: Package name.
         """
-        result = self.u2.app_current()
-        return result["package"]
+        # Resolve over adb dumpsys instead of u2.app_current(): u2's regexes miss
+        # Android 16 focus formats and go through atx-agent HTTP shell.
+        return app_current_from_dumpsys(self.adb_shell)
 
     @retry
     def _app_start_u2_monkey(self, package_name=None, allow_failure=False):
